@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HM CLOCK</title>
+  <title>2.13寸墨水屏</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -82,7 +82,7 @@
   <div class="w-full max-w-4xl">
     <!-- 头部标题 -->
     <header class="mb-6 text-center">
-      <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-gradient mb-2">HM CLOCK 控制中心</h1>
+      <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-gradient mb-2">2.13寸墨水屏</h1>
     </header>
     
     <!-- 主内容卡片 -->
@@ -182,12 +182,36 @@
             <label class="text-sm text-gray-500" for="dither-threshold">二值化阈值 (0-255)</label>
             <input id="dither-threshold" type="number" min="0" max="255" value="128" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
           </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-sm text-gray-500" for="frame-style">画框</label>
+              <select id="frame-style" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                <option value="none" selected>无</option>
+                <option value="card">卡片框</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm text-gray-500" for="frame-width">卡片线宽 (1-3)</label>
+              <input id="frame-width" type="number" min="1" max="3" value="1" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="frame-title" type="text" maxlength="16" placeholder="标题（卡片框）" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs bg-gray-50">
+            <input id="frame-sub" type="text" maxlength="24" placeholder="副标题" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs bg-gray-50">
+            <input id="frame-sign" type="text" maxlength="10" placeholder="签名" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs bg-gray-50">
+          </div>
           <div class="flex flex-wrap gap-2">
             <button id="pick-image-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
               <i class="fa fa-image"></i> 选择图片
             </button>
+            <button id="random-image-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-random"></i> 随机图片
+            </button>
             <button id="reprocess-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
               <i class="fa fa-refresh"></i> 重新处理
+            </button>
+            <button id="apply-frame-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-square-o"></i> 加画框
             </button>
             <button id="clear-canvas-button" class="bg-danger text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
               <i class="fa fa-trash-o"></i> 清空画布
@@ -235,6 +259,94 @@
               <input id="draw-text" type="text" maxlength="16" placeholder="文字模式点击画布放置" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- 原图裁剪 / 旋转 / 冷笑话 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
+          <h3 class="font-semibold text-gray-700 flex items-center gap-2">
+            <i class="fa fa-crop text-primary"></i> 显示区域选择（裁剪 / 旋转）
+          </h3>
+          <div class="flex justify-center">
+            <canvas id="crop-canvas" width="360" height="160" class="border border-gray-200 rounded bg-gray-50 max-w-full cursor-crosshair"
+                    style="touch-action:none"></canvas>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="rotate-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-rotate-right"></i> 旋转 90°
+            </button>
+            <button id="reset-crop-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-undo"></i> 重置选择
+            </button>
+          </div>
+          <p class="text-xs text-gray-400">先“选择图片”或“随机图片”；拖动框内移动、拖四角缩放，框内区域映射到照片区域（卡片框会缩进白边内），松手即重画。</p>
+        </div>
+
+        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
+          <h3 class="font-semibold text-gray-700 flex items-center gap-2">
+            <i class="fa fa-smile-o text-primary"></i> 冷笑话
+          </h3>
+          <div>
+            <label class="text-sm text-gray-500" for="joke-select">挑一条</label>
+            <select id="joke-select" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50"></select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="joke-fetch-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-refresh"></i> 换一批
+            </button>
+            <button id="joke-random-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-random"></i> 随机一条
+            </button>
+            <button id="joke-draw-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-pencil-square-o"></i> 写到画布
+            </button>
+          </div>
+          <p class="text-xs text-gray-400">“换一批”从一言（抖机灵）在线拉 5 条，失败自动用内置冷笑话；文字自动换行/缩字号写进画布，再“上传到设备”存进图片槽。</p>
+        </div>
+      </div>
+
+      <!-- 答案之书 / 名人名言 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
+          <h3 class="font-semibold text-gray-700 flex items-center gap-2">
+            <i class="fa fa-book text-primary"></i> 答案之书
+          </h3>
+          <div>
+            <label class="text-sm text-gray-500" for="answer-select">书里的答案</label>
+            <select id="answer-select" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50"></select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="answer-draw-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-random"></i> 翻一页（随机）
+            </button>
+            <button id="answer-send-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-pencil-square-o"></i> 写到画布
+            </button>
+          </div>
+          <p class="text-xs text-gray-400">心里默念一个问题，点“翻一页”随机抽一条答案并大字写到画布；内置 60 条答案。</p>
+        </div>
+
+        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
+          <h3 class="font-semibold text-gray-700 flex items-center gap-2">
+            <i class="fa fa-quote-left text-primary"></i> 名人名言
+          </h3>
+          <div>
+            <label class="text-sm text-gray-500" for="quote-select">挑一条</label>
+            <select id="quote-select" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50"></select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="quote-fetch-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-refresh"></i> 换一批
+            </button>
+            <button id="quote-random-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-random"></i> 随机一条
+            </button>
+            <button id="quote-draw-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+              <i class="fa fa-pencil-square-o"></i> 写到画布
+            </button>
+          </div>
+          <p class="text-xs text-gray-400">“换一批”从一言（文学/哲学/诗词）在线拉 5 条并带作者/出处，失败自动用内置名言。</p>
         </div>
       </div>
 
@@ -758,9 +870,13 @@
     const IMG_W = 212, IMG_H = 104, IMG_ROW_BYTES = 27, IMG_SIZE = IMG_H * IMG_ROW_BYTES, IMG_SLOTS = 4;
     const epdCanvas = document.getElementById('epd-canvas');
     const epdCtx = epdCanvas.getContext('2d');
-    let sourceImage = null;      // 最近选择的原图，用于重新处理
+    let sourceImage = null;      // 最近选择的原图（已应用旋转），用于重新处理
     let drawLast = null;         // 上一笔画点
     let drawing = false;
+    let crop = null;             // 显示区域 {x, y, w, h}，源图像素坐标
+    let cropDrag = null;         // 裁剪框拖动状态
+    let cropView = { s: 1, ox: 0, oy: 0 };   // 缩略图映射：源图缩放 s，左上角偏移 (ox, oy)
+    let canvasKind = 'empty';    // 画布当前内容: image / text / manual / empty
 
     function clearCanvas() {
       epdCtx.fillStyle = '#ffffff';
@@ -785,22 +901,23 @@
 
     const BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 
-    // 原图 → 212x104 铺满裁切 → 灰度 → 所选抖动算法 → 写入画布
-    function processImage() {
-      if (!sourceImage) { console.log('请先选择图片'); return; }
+    // 原图裁剪区域 → 拉伸到 212x104 → 灰度 → 所选抖动算法 → 写入画布 → 叠加画框
+    // quiet=true 时不写日志（拖动裁剪框、旋转时的实时预览用）
+    function processImage(quiet) {
+      if (!sourceImage) { if (!quiet) console.log('请先选择图片'); return; }
+      if (!crop) crop = defaultCrop();
       const mode = document.getElementById('dither-mode').value;
       let threshold = parseInt(document.getElementById('dither-threshold').value, 10);
       if (isNaN(threshold)) threshold = 128;
       threshold = Math.max(0, Math.min(255, threshold));
 
+      const pr = getPhotoRect();   // 照片区域（卡片框留白边，其余为整屏）
       const off = document.createElement('canvas');
       off.width = IMG_W; off.height = IMG_H;
       const c = off.getContext('2d');
       c.fillStyle = '#ffffff';
       c.fillRect(0, 0, IMG_W, IMG_H);
-      const scale = Math.max(IMG_W / sourceImage.width, IMG_H / sourceImage.height);
-      const dw = sourceImage.width * scale, dh = sourceImage.height * scale;
-      c.drawImage(sourceImage, (IMG_W - dw) / 2, (IMG_H - dh) / 2, dw, dh);
+      c.drawImage(sourceImage, crop.x, crop.y, crop.w, crop.h, pr.x, pr.y, pr.w, pr.h);
       const src = c.getImageData(0, 0, IMG_W, IMG_H).data;
 
       const gray = new Float32Array(IMG_W * IMG_H);
@@ -855,6 +972,15 @@
         }
       }
 
+      // 卡片框白边：照片区域以外强制为白
+      if (pr.x || pr.y || pr.w !== IMG_W || pr.h !== IMG_H) {
+        for (let y = 0; y < IMG_H; y++) {
+          for (let x = 0; x < IMG_W; x++) {
+            if (x < pr.x || x >= pr.x + pr.w || y < pr.y || y >= pr.y + pr.h) out[y * IMG_W + x] = 255;
+          }
+        }
+      }
+
       const imgData = epdCtx.createImageData(IMG_W, IMG_H);
       for (let i = 0; i < IMG_W * IMG_H; i++) {
         imgData.data[i * 4] = out[i];
@@ -863,8 +989,556 @@
         imgData.data[i * 4 + 3] = 255;
       }
       epdCtx.putImageData(imgData, 0, 0);
-      console.log(`图像处理: ${mode}, 阈值 ${threshold}`);
+      drawFrame();
+      canvasKind = 'image';
+      if (!quiet) console.log(`图像处理: ${mode}, 阈值 ${threshold}, 区域 ${Math.round(crop.w)}×${Math.round(crop.h)}`);
     }
+
+    // ---------- 画框：圆角卡片（顶部三圆点 + 圆角照片 + 底部标题/副标题 + 右下签名） ----------
+    function getCardCaption() {
+      return {
+        title: (document.getElementById('frame-title').value || '').trim(),
+        sub: (document.getElementById('frame-sub').value || '').trim(),
+        sign: (document.getElementById('frame-sign').value || '').trim(),
+      };
+    }
+    // 画框留白：卡片框顶部留给三圆点，有标题/副标题/签名时底部留给文字带；无画框时照片铺满整屏
+    function getFrameMargin() {
+      const style = document.getElementById('frame-style').value;
+      if (style === 'card') {
+        const cap = getCardCaption();
+        const hasCap = !!(cap.title || cap.sub || cap.sign);
+        return { l: 5, t: 13, r: 5, b: hasCap ? 25 : 5 };
+      }
+      return { l: 0, t: 0, r: 0, b: 0 };
+    }
+    function getPhotoRect() {
+      const m = getFrameMargin();
+      return { x: m.l, y: m.t, w: IMG_W - m.l - m.r, h: IMG_H - m.t - m.b };
+    }
+
+    function drawFrame() {
+      const style = document.getElementById('frame-style').value;
+      if (style === 'none') return;
+      let t = parseInt(document.getElementById('frame-width').value, 10) || 1;
+      t = Math.max(1, Math.min(3, t));
+      const pr = getPhotoRect();
+      const cap = getCardCaption();
+
+      // 1) 卡片外框：圆角矩形描边
+      epdCtx.strokeStyle = '#000000';
+      epdCtx.lineWidth = t;
+      const inset = t / 2, r = 10;
+      epdCtx.beginPath();
+      epdCtx.moveTo(inset + r, inset);
+      epdCtx.lineTo(IMG_W - inset - r, inset);
+      epdCtx.arcTo(IMG_W - inset, inset, IMG_W - inset, inset + r, r);
+      epdCtx.lineTo(IMG_W - inset, IMG_H - inset - r);
+      epdCtx.arcTo(IMG_W - inset, IMG_H - inset, IMG_W - inset - r, IMG_H - inset, r);
+      epdCtx.lineTo(inset + r, IMG_H - inset);
+      epdCtx.arcTo(inset, IMG_H - inset, inset, IMG_H - inset - r, r);
+      epdCtx.lineTo(inset, inset + r);
+      epdCtx.arcTo(inset, inset, inset + r, inset, r);
+      epdCtx.closePath();
+      epdCtx.stroke();
+
+      // 2) 顶部三圆点（实心/空心/实心，像卡片顶栏的三个点）
+      [[11, true], [19, false], [27, true]].forEach(([cx, solid]) => {
+        epdCtx.beginPath();
+        epdCtx.arc(cx, 7, 2, 0, Math.PI * 2);
+        if (solid) {
+          epdCtx.fillStyle = '#000000';
+          epdCtx.fill();
+        } else {
+          epdCtx.lineWidth = 1;
+          epdCtx.strokeStyle = '#000000';
+          epdCtx.stroke();
+        }
+      });
+
+      // 3) 照片圆角：四角按圆角切掉（涂白）
+      const cr = 5;
+      epdCtx.fillStyle = '#ffffff';
+      [[pr.x, pr.y, 1, 1], [pr.x + pr.w - 1, pr.y, -1, 1], [pr.x, pr.y + pr.h - 1, 1, -1], [pr.x + pr.w - 1, pr.y + pr.h - 1, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+        for (let dy = 0; dy < cr; dy++) {
+          for (let dx = 0; dx < cr; dx++) {
+            const ox = cr - 0.5 - dx, oy = cr - 0.5 - dy;
+            if (ox * ox + oy * oy > cr * cr) epdCtx.fillRect(cx + sx * dx, cy + sy * dy, 1, 1);
+          }
+        }
+      });
+
+      // 4) 底部文字带：标题（粗）+ 副标题（小），过长自动截断，右侧给签名留位
+      const font = "'Arial','Microsoft YaHei','PingFang SC',sans-serif";
+      const limitW = pr.w - (cap.sign ? 62 : 6);
+      epdCtx.fillStyle = '#000000';
+      epdCtx.textBaseline = 'top';
+      epdCtx.textAlign = 'left';
+      let ty = pr.y + pr.h + 1;
+      if (cap.title) {
+        epdCtx.font = `600 12px ${font}`;
+        let s = cap.title;
+        while (s.length > 1 && epdCtx.measureText(s).width > limitW) s = s.slice(0, -1);
+        epdCtx.fillText(s, pr.x + 1, ty);
+        ty += 13;
+      }
+      if (cap.sub) {
+        epdCtx.font = `8px ${font}`;
+        let s = cap.sub;
+        while (s.length > 1 && epdCtx.measureText(s).width > limitW) s = s.slice(0, -1);
+        epdCtx.fillText(s, pr.x + 1, ty);
+      }
+      // 5) 右下角签名（斜体手写风，压着照片右下角）
+      if (cap.sign) {
+        epdCtx.textBaseline = 'alphabetic';
+        epdCtx.textAlign = 'right';
+        epdCtx.font = "italic 20px 'Segoe Script','Ink Free','KaiTi','Microsoft YaHei',cursive";
+        epdCtx.fillText(cap.sign, IMG_W - 7, IMG_H - 4);
+      }
+
+      // 6) 二值化：圆角/文字边缘在预览里也是纯黑纯白
+      binarizeCanvas();
+    }
+
+    // ---------- 显示区域选择（裁剪） / 旋转 ----------
+    const cropCanvas = document.getElementById('crop-canvas');
+    const cropCtx = cropCanvas.getContext('2d');
+
+    // 默认取居中、比例与照片区域一致的最大区域
+    function defaultCrop() {
+      if (!sourceImage) return null;
+      const pr = getPhotoRect();
+      const iw = sourceImage.width, ih = sourceImage.height;
+      const ratio = pr.w / pr.h;
+      let w = iw, h = iw / ratio;
+      if (h > ih) { h = ih; w = ih * ratio; }
+      return { x: (iw - w) / 2, y: (ih - h) / 2, w, h };
+    }
+
+    function drawCropPreview() {
+      const cw = cropCanvas.width, ch = cropCanvas.height;
+      cropCtx.fillStyle = '#f9fafb';
+      cropCtx.fillRect(0, 0, cw, ch);
+      if (!sourceImage) {
+        cropCtx.fillStyle = '#9ca3af';
+        cropCtx.font = '13px sans-serif';
+        cropCtx.textAlign = 'center';
+        cropCtx.textBaseline = 'middle';
+        cropCtx.fillText('先点“选择图片”', cw / 2, ch / 2);
+        return;
+      }
+      const iw = sourceImage.width, ih = sourceImage.height;
+      const s = Math.min(cw / iw, ch / ih);
+      cropView = { s, ox: (cw - iw * s) / 2, oy: (ch - ih * s) / 2 };
+      cropCtx.drawImage(sourceImage, cropView.ox, cropView.oy, iw * s, ih * s);
+      if (!crop) return;
+      const rx = cropView.ox + crop.x * s, ry = cropView.oy + crop.y * s;
+      const rw = crop.w * s, rh = crop.h * s;
+      // 框外压暗
+      cropCtx.fillStyle = 'rgba(0,0,0,0.45)';
+      cropCtx.fillRect(0, 0, cw, ry);
+      cropCtx.fillRect(0, ry + rh, cw, ch - ry - rh);
+      cropCtx.fillRect(0, ry, rx, rh);
+      cropCtx.fillRect(rx + rw, ry, cw - rx - rw, rh);
+      // 选框 + 四角手柄
+      cropCtx.strokeStyle = '#3B82F6';
+      cropCtx.lineWidth = 2;
+      cropCtx.strokeRect(rx, ry, rw, rh);
+      cropCtx.fillStyle = '#3B82F6';
+      [[rx, ry], [rx + rw, ry], [rx, ry + rh], [rx + rw, ry + rh]].forEach(([hx, hy]) => {
+        cropCtx.fillRect(hx - 4, hy - 4, 8, 8);
+      });
+    }
+
+    function cropPos(ev) {
+      const rect = cropCanvas.getBoundingClientRect();
+      return {
+        x: (ev.clientX - rect.left) * cropCanvas.width / rect.width,
+        y: (ev.clientY - rect.top) * cropCanvas.height / rect.height
+      };
+    }
+
+    function cropHit(px, py) {
+      if (!sourceImage || !crop) return null;
+      const { s, ox, oy } = cropView;
+      const rx = ox + crop.x * s, ry = oy + crop.y * s, rw = crop.w * s, rh = crop.h * s;
+      const near = (ax, ay) => Math.abs(px - ax) <= 12 && Math.abs(py - ay) <= 12;
+      if (near(rx, ry)) return 'nw';
+      if (near(rx + rw, ry)) return 'ne';
+      if (near(rx, ry + rh)) return 'sw';
+      if (near(rx + rw, ry + rh)) return 'se';
+      if (px >= rx && px <= rx + rw && py >= ry && py <= ry + rh) return 'move';
+      return null;
+    }
+
+    cropCanvas.addEventListener('pointerdown', (ev) => {
+      if (!sourceImage || !crop) return;
+      const p = cropPos(ev);
+      const hit = cropHit(p.x, p.y);
+      if (!hit) return;
+      ev.preventDefault();
+      cropDrag = { mode: hit, startX: p.x, startY: p.y, crop0: { ...crop } };
+      cropCanvas.setPointerCapture(ev.pointerId);
+    });
+    cropCanvas.addEventListener('pointermove', (ev) => {
+      if (!sourceImage || !crop) return;
+      const p = cropPos(ev);
+      if (!cropDrag) {
+        const hit = cropHit(p.x, p.y);
+        cropCanvas.style.cursor = hit === 'move' ? 'move'
+          : (hit === 'nw' || hit === 'se') ? 'nwse-resize'
+          : hit ? 'nesw-resize' : 'crosshair';
+        return;
+      }
+      const { s } = cropView;
+      const dx = (p.x - cropDrag.startX) / s, dy = (p.y - cropDrag.startY) / s;
+      const iw = sourceImage.width, ih = sourceImage.height;
+      const c0 = cropDrag.crop0, minW = 24, minH = 12;
+      if (cropDrag.mode === 'move') {
+        crop = { x: Math.min(Math.max(0, c0.x + dx), iw - c0.w), y: Math.min(Math.max(0, c0.y + dy), ih - c0.h), w: c0.w, h: c0.h };
+      } else {
+        let x1 = c0.x, y1 = c0.y, x2 = c0.x + c0.w, y2 = c0.y + c0.h;
+        if (cropDrag.mode === 'nw' || cropDrag.mode === 'sw') x1 = Math.min(Math.max(0, c0.x + dx), x2 - minW);
+        else x2 = Math.max(Math.min(iw, c0.x + c0.w + dx), x1 + minW);
+        if (cropDrag.mode === 'nw' || cropDrag.mode === 'ne') y1 = Math.min(Math.max(0, c0.y + dy), y2 - minH);
+        else y2 = Math.max(Math.min(ih, c0.y + c0.h + dy), y1 + minH);
+        crop = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+      }
+      drawCropPreview();
+      processImage(true);
+    });
+    const endCropDrag = () => { cropDrag = null; };
+    cropCanvas.addEventListener('pointerup', endCropDrag);
+    cropCanvas.addEventListener('pointercancel', endCropDrag);
+
+    document.getElementById('rotate-button').addEventListener('click', () => {
+      if (!sourceImage) { console.log('请先选择图片'); return; }
+      const iw = sourceImage.width, ih = sourceImage.height;
+      const rc = document.createElement('canvas');
+      rc.width = ih; rc.height = iw;
+      const r = rc.getContext('2d');
+      r.fillStyle = '#ffffff';
+      r.fillRect(0, 0, rc.width, rc.height);
+      r.translate(ih / 2, iw / 2);
+      r.rotate(Math.PI / 2);                      // 顺时针 90°
+      r.drawImage(sourceImage, -iw / 2, -ih / 2);
+      sourceImage = rc;
+      crop = defaultCrop();
+      drawCropPreview();
+      processImage(true);
+      console.log(`已顺时针旋转 90°，原图 ${rc.width}×${rc.height}`);
+    });
+    document.getElementById('reset-crop-button').addEventListener('click', () => {
+      if (!sourceImage) return;
+      crop = defaultCrop();
+      drawCropPreview();
+      processImage(true);
+      console.log('已重置显示区域');
+    });
+    document.getElementById('apply-frame-button').addEventListener('click', () => {
+      const style = document.getElementById('frame-style').value;
+      if (style === 'none') { console.log('画框样式为“无”，先选一种样式'); return; }
+      if (style === 'card' && sourceImage) {
+        // 卡片框需要在白边内重新排版，直接按当前裁剪重新处理
+        crop = defaultCrop();
+        drawCropPreview();
+        processImage();
+      } else {
+        drawFrame();
+        console.log('已加画框: ' + style);
+      }
+    });
+    // 切换画框样式：卡片框会改变照片区域比例，自动重算裁剪；画布当前是图片时实时重画
+    document.getElementById('frame-style').addEventListener('change', () => {
+      if (!sourceImage) return;
+      crop = defaultCrop();
+      drawCropPreview();
+      if (canvasKind === 'image') processImage(true);
+    });
+    // 改卡片文字（标题/副标题/签名）后：卡片框下重算照片区域并重画
+    ['frame-title', 'frame-sub', 'frame-sign'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (document.getElementById('frame-style').value !== 'card') return;
+        if (!sourceImage) return;
+        crop = defaultCrop();
+        drawCropPreview();
+        if (canvasKind === 'image') processImage(true);
+      });
+    });
+
+    // ---------- 冷笑话 ----------
+    const FALLBACK_JOKES = [
+      '从前有个人叫小菜，后来他被端走了。',
+      '为什么蚕宝宝很有钱？因为它会结茧（节俭）。',
+      '为什么大雁秋天要飞到南方？因为走过去太慢了。',
+      '企鹅为什么不怕冷？因为它穿着燕尾服。',
+      '为什么手机总是没电？因为它一直在“放电”。',
+      '我的钱包就像洋葱，每次打开都让我泪流满面。',
+      '别跟我谈理想，戒了。',
+      '减肥的最高境界：吃饱了才有力气减肥。',
+      '我从来不觉得起床难，我只是和被子难舍难分。',
+      '人生就像打电话，不是你先挂，就是我先挂。',
+      '为什么闹钟总是在我最困的时候响？因为它嫉妒我。',
+      '世界上最远的距离，是我在手机这头，WiFi 在路由器那头。',
+      '我买了一本书叫《如何治好拖延症》，到现在还没翻开。',
+      '别问我为什么这么健忘，我早就忘了。',
+      '有人说我懒，我懒得反驳。',
+      '时间就像海绵里的水，挤一挤……就没有了。',
+      '理想很丰满，现实很骨感，而我……很平均。',
+      '钱不是万能的，但没钱是万万不能的。',
+      '医生说我需要多运动，于是我把电视遥控器换成了声控的。',
+      '为什么数学老师说我的答案“离谱”？因为我离标准答案越来越远了。',
+      '一只北极熊在雪地里吃冰棍，它说：真冷。可它本来就是北极熊。',
+      '我决定开始存钱，于是我把钱包换成了密码锁——结果密码忘了。',
+    ];
+    let jokeList = [];
+
+    function setJokeList(list) {
+      jokeList = list;
+      const sel = document.getElementById('joke-select');
+      sel.innerHTML = '';
+      list.forEach((j, i) => {
+        const o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = j.length > 20 ? j.slice(0, 20) + '…' : j;
+        sel.appendChild(o);
+      });
+      sel.value = '0';
+    }
+
+    // 从一言（抖机灵类别）拉 5 条；失败/不足自动用内置列表兜底
+    async function fetchJokes() {
+      const btn = document.getElementById('joke-fetch-button');
+      btn.disabled = true;
+      const got = [];
+      try {
+        const reqs = [];
+        for (let i = 0; i < 5; i++) {
+          reqs.push(fetch('https://v1.hitokoto.cn/?c=l&encode=json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => (d && d.hitokoto) ? String(d.hitokoto).trim() : null)
+            .catch(() => null));
+        }
+        const res = await Promise.all(reqs);
+        res.forEach((t) => { if (t && !got.includes(t)) got.push(t); });
+      } catch (err) { /* 忽略，走兜底 */ }
+      if (got.length < 3) {
+        setJokeList(FALLBACK_JOKES.slice());
+        console.log('在线笑话获取失败，改用内置冷笑话');
+      } else {
+        setJokeList(got);
+        console.log(`已从一言获取 ${got.length} 条冷笑话`);
+      }
+      btn.disabled = false;
+    }
+
+    // 画布二值化（把抗锯齿灰边压成纯黑/白）
+    function binarizeCanvas() {
+      const imgData = epdCtx.getImageData(0, 0, IMG_W, IMG_H);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const v = g < 128 ? 0 : 255;
+        d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+      }
+      epdCtx.putImageData(imgData, 0, 0);
+    }
+
+    // 把一段文字自动换行、自动缩字号，居中画到照片区域（卡片框的白边内）；sizes 可指定候选字号（从大到小）
+    function renderTextToCanvas(text, sizes) {
+      const font = "'Microsoft YaHei','PingFang SC',sans-serif";
+      const pr = getPhotoRect();
+      const maxW = pr.w - 12;
+      const cand = sizes || [15, 14, 13, 12, 11, 10, 9];
+      epdCtx.textBaseline = 'top';
+      epdCtx.textAlign = 'left';
+      let chosen = null;
+      for (const size of cand) {
+        epdCtx.font = `${size}px ${font}`;
+        const lineH = Math.round(size * 1.35);
+        const lines = [];
+        let cur = '';
+        for (const ch of text) {
+          if (ch === '\n') { lines.push(cur); cur = ''; continue; }
+          const t = cur + ch;
+          if (epdCtx.measureText(t).width > maxW && cur !== '') { lines.push(cur); cur = ch; } else cur = t;
+        }
+        if (cur !== '') lines.push(cur);
+        if (lines.length * lineH <= pr.h - 8) { chosen = { size, lineH, lines }; break; }
+      }
+      if (!chosen) {
+        // 最小字号还放不下：截断到能放下的行数，末行加省略号
+        const size = cand[cand.length - 1], lineH = Math.round(size * 1.35);
+        const maxLines = Math.max(1, Math.floor((pr.h - 8) / lineH));
+        epdCtx.font = `${size}px ${font}`;
+        const lines = [];
+        let cur = '';
+        for (const ch of text) {
+          const t = cur + ch;
+          if (epdCtx.measureText(t).width > maxW && cur !== '') {
+            lines.push(cur); cur = ch;
+            if (lines.length >= maxLines) break;
+          } else cur = t;
+        }
+        if (lines.length < maxLines && cur !== '') lines.push(cur);
+        else lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+        chosen = { size, lineH, lines };
+      }
+      clearCanvas();
+      epdCtx.fillStyle = '#000000';
+      epdCtx.font = `${chosen.size}px ${font}`;
+      const totalH = chosen.lines.length * chosen.lineH;
+      let y = Math.round(pr.y + (pr.h - totalH) / 2) + 1;
+      for (const ln of chosen.lines) {
+        const w = epdCtx.measureText(ln).width;
+        epdCtx.fillText(ln, Math.round(pr.x + (pr.w - w) / 2), y);
+        y += chosen.lineH;
+      }
+      binarizeCanvas();
+      drawFrame();
+      canvasKind = 'text';
+      return chosen;
+    }
+
+    document.getElementById('joke-fetch-button').addEventListener('click', fetchJokes);
+    document.getElementById('joke-random-button').addEventListener('click', () => {
+      if (!jokeList.length) { console.log('请先点“换一批”'); return; }
+      const idx = Math.floor(Math.random() * jokeList.length);
+      document.getElementById('joke-select').value = String(idx);
+      const c = renderTextToCanvas(jokeList[idx]);
+      console.log(`冷笑话: ${jokeList[idx]}（${c.size}px，${c.lines.length} 行）`);
+    });
+    document.getElementById('joke-draw-button').addEventListener('click', () => {
+      if (!jokeList.length) { console.log('请先点“换一批”获取冷笑话'); return; }
+      const idx = parseInt(document.getElementById('joke-select').value, 10) || 0;
+      const text = jokeList[idx];
+      if (!text) return;
+      const c = renderTextToCanvas(text);
+      console.log(`已写到画布: ${text}（${c.size}px，${c.lines.length} 行）`);
+    });
+    // ---------- 答案之书 ----------
+    const ANSWER_SIZES = [26, 24, 22, 20, 18, 16, 14, 12, 10];
+    const ANSWERS = [
+      '是的。', '不是。', '也许。', '再等等。', '现在还不是时候。', '毫无疑问。',
+      '绝对如此。', '顺其自然。', '相信你的直觉。', '答案就在你心里。', '放手去做吧。', '别做。',
+      '需要更多时间。', '会有好结果的。', '结果可能出乎意料。', '不要抱太大希望。', '时机未到。', '就是现在。',
+      '先睡一觉再说。', '换个角度想一想。', '问问你身边的人。', '答案是肯定的。', '答案是否定的。', '保持耐心。',
+      '不要犹豫。', '值得一试。', '恐怕不行。', '当然可以。', '这取决于你。', '别想太多。',
+      '去做吧，别回头。', '再考虑考虑。', '机会就在眼前。', '不要急。', '慢慢来。', '相信过程。',
+      '暂时不要。', '会有转机的。', '别放弃。', '放下吧。', '接受它。', '改变计划。',
+      '坚持原计划。', '需要更多信息。', '问问自己真正想要什么。', '对别人诚实一点。', '先照顾好自己。', '多花点时间。',
+      '别害怕。', '值得等待。', '别回头。', '开始行动。', '说“好”。', '说“不”。',
+      '需要休息一下。', '不要依赖别人。', '靠自己。', '会有惊喜。', '低调一点。', '大胆一点。',
+    ];
+
+    function initAnswers() {
+      const sel = document.getElementById('answer-select');
+      sel.innerHTML = '';
+      ANSWERS.forEach((a, i) => {
+        const o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = a;
+        sel.appendChild(o);
+      });
+      sel.value = '0';
+    }
+    document.getElementById('answer-draw-button').addEventListener('click', () => {
+      const idx = Math.floor(Math.random() * ANSWERS.length);
+      document.getElementById('answer-select').value = String(idx);
+      const c = renderTextToCanvas(ANSWERS[idx], ANSWER_SIZES);
+      console.log(`答案之书: ${ANSWERS[idx]}（${c.size}px，${c.lines.length} 行）`);
+    });
+    document.getElementById('answer-send-button').addEventListener('click', () => {
+      const idx = parseInt(document.getElementById('answer-select').value, 10) || 0;
+      const c = renderTextToCanvas(ANSWERS[idx], ANSWER_SIZES);
+      console.log(`已写到画布: ${ANSWERS[idx]}（${c.size}px，${c.lines.length} 行）`);
+    });
+
+    // ---------- 名人名言 ----------
+    const FALLBACK_QUOTES = [
+      '路漫漫其修远兮，吾将上下而求索。 —— 屈原',
+      '千里之行，始于足下。 —— 老子',
+      '天行健，君子以自强不息。 —— 《周易》',
+      '不积跬步，无以至千里。 —— 荀子',
+      '知之者不如好之者，好之者不如乐之者。 —— 孔子',
+      '纸上得来终觉浅，绝知此事要躬行。 —— 陆游',
+      '长风破浪会有时，直挂云帆济沧海。 —— 李白',
+      '山重水复疑无路，柳暗花明又一村。 —— 陆游',
+      '少壮不努力，老大徒伤悲。 —— 汉乐府',
+      '读书破万卷，下笔如有神。 —— 杜甫',
+      '世上无难事，只怕有心人。 —— 谚语',
+      '生活就像海洋，只有意志坚强的人才能到达彼岸。 —— 马克思',
+      '我们唯一需要恐惧的，就是恐惧本身。 —— 罗斯福',
+      '我思故我在。 —— 笛卡尔',
+      '知识就是力量。 —— 培根',
+      '天才是百分之一的灵感加百分之九十九的汗水。 —— 爱迪生',
+      '如果你因失去了太阳而流泪，那么你也将失去群星。 —— 泰戈尔',
+      '冬天来了，春天还会远吗？ —— 雪莱',
+    ];
+    let quoteList = [];
+
+    function setQuoteList(list) {
+      quoteList = list;
+      const sel = document.getElementById('quote-select');
+      sel.innerHTML = '';
+      list.forEach((q, i) => {
+        const o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = q.length > 20 ? q.slice(0, 20) + '…' : q;
+        sel.appendChild(o);
+      });
+      sel.value = '0';
+    }
+
+    // 一言: 文学(d) / 哲学(k) / 诗词(i)，各拉一条并带上作者/出处；失败/不足用内置名言兜底
+    async function fetchQuotes() {
+      const btn = document.getElementById('quote-fetch-button');
+      btn.disabled = true;
+      const cats = ['d', 'k', 'i', 'd', 'k'];
+      const got = [];
+      try {
+        const reqs = cats.map((c) => fetch(`https://v1.hitokoto.cn/?c=${c}&encode=json`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (!d || !d.hitokoto) return null;
+            const author = d.from_who || d.from || '';
+            return String(d.hitokoto).trim() + (author ? ' —— ' + author : '');
+          })
+          .catch(() => null));
+        const res = await Promise.all(reqs);
+        res.forEach((t) => { if (t && !got.includes(t)) got.push(t); });
+      } catch (err) { /* 忽略，走兜底 */ }
+      if (got.length < 3) {
+        setQuoteList(FALLBACK_QUOTES.slice());
+        console.log('在线名言获取失败，改用内置名人名言');
+      } else {
+        setQuoteList(got);
+        console.log(`已从一言获取 ${got.length} 条名人名言`);
+      }
+      btn.disabled = false;
+    }
+
+    document.getElementById('quote-fetch-button').addEventListener('click', fetchQuotes);
+    document.getElementById('quote-random-button').addEventListener('click', () => {
+      if (!quoteList.length) { console.log('请先点“换一批”'); return; }
+      const idx = Math.floor(Math.random() * quoteList.length);
+      document.getElementById('quote-select').value = String(idx);
+      const c = renderTextToCanvas(quoteList[idx]);
+      console.log(`名人名言: ${quoteList[idx]}（${c.size}px，${c.lines.length} 行）`);
+    });
+    document.getElementById('quote-draw-button').addEventListener('click', () => {
+      if (!quoteList.length) { console.log('请先点“换一批”获取名言'); return; }
+      const idx = parseInt(document.getElementById('quote-select').value, 10) || 0;
+      const text = quoteList[idx];
+      if (!text) return;
+      const c = renderTextToCanvas(text);
+      console.log(`已写到画布: ${text}（${c.size}px，${c.lines.length} 行）`);
+    });
+
+    setJokeList(FALLBACK_JOKES.slice());
+    initAnswers();
+    setQuoteList(FALLBACK_QUOTES.slice());
+    drawCropPreview();
 
     // ---------- 画布交互绘制 ----------
     function canvasPos(ev) {
@@ -915,6 +1589,7 @@
 
     epdCanvas.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
+      canvasKind = 'manual';
       const mode = document.getElementById('draw-mode').value;
       const pos = canvasPos(ev);
       if (mode === 'text') {
@@ -1039,17 +1714,57 @@
         const img = new Image();
         await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url; });
         URL.revokeObjectURL(url);
-        sourceImage = img;
-        processImage();
+        setSourceImage(img);
       } catch (err) {
         console.log('图片加载失败:', err);
       }
     });
-    document.getElementById('reprocess-button').addEventListener('click', processImage);
-    document.getElementById('clear-canvas-button').addEventListener('click', () => { clearCanvas(); console.log('画布已清空'); });
+    document.getElementById('reprocess-button').addEventListener('click', () => processImage());
+    document.getElementById('clear-canvas-button').addEventListener('click', () => { clearCanvas(); canvasKind = 'empty'; console.log('画布已清空'); });
     document.getElementById('switch-slot-button').addEventListener('click', onSwitchSlot);
     document.getElementById('upload-image-button').addEventListener('click', onUploadImage);
     document.getElementById('save-image-button').addEventListener('click', onSaveImage);
+
+    // ---------- 随机图片 ----------
+    // 带 CORS 加载图片（picsum / alcy 均返回 Access-Control-Allow-Origin: *），加载后可安全读像素
+    function loadImageUrl(url) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.referrerPolicy = 'no-referrer';
+      return new Promise((resolve, reject) => {
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('load failed: ' + url));
+        img.src = url;
+      });
+    }
+    // 把加载好的图设为源图：重算裁剪框 → 画缩略图 → 处理到画布
+    function setSourceImage(imgEl) {
+      sourceImage = imgEl;
+      crop = defaultCrop();
+      drawCropPreview();
+      processImage();
+    }
+    async function onRandomImage() {
+      const btn = document.getElementById('random-image-button');
+      const old = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 加载中...';
+      const ts = Date.now();
+      let img = null;
+      try { img = await loadImageUrl(`https://picsum.photos/640/320?r=${ts}`); } catch (e) { img = null; }
+      if (!img) {
+        try { img = await loadImageUrl(`https://t.alcy.cc/pc?r=${ts}`); } catch (e) { img = null; }
+      }
+      if (img) {
+        setSourceImage(img);
+        console.log(`已载入随机图片 ${img.width}×${img.height}（${img.src.includes('alcy') ? 'alcy 壁纸' : 'picsum'}）`);
+      } else {
+        console.log('随机图片获取失败，请检查网络后重试');
+      }
+      btn.innerHTML = old;
+      btn.disabled = false;
+    }
+    document.getElementById('random-image-button').addEventListener('click', onRandomImage);
 
     // 断开连接
     function disconnect() {
