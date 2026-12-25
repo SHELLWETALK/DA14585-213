@@ -333,7 +333,7 @@
                   <i class="fa fa-pencil-square-o"></i> 写到画布
                 </button>
               </div>
-              <p class="text-xs text-gray-400">“换一批”从一言（抖机灵）在线拉 5 条，失败自动用内置冷笑话；文字自动换行/缩字号写进画布，再“上传到设备”存进图片槽。</p>
+              <p class="text-xs text-gray-400">打开页面自动从一言（抖机灵）在线拉 8 条并打乱，“换一批”再拉一批，失败自动用内置冷笑话；文字自动换行/缩字号写进画布，再“上传到设备”存进图片槽。</p>
             </div>
 
             <div id="panel-answer" class="space-y-3 hidden">
@@ -349,7 +349,7 @@
                   <i class="fa fa-pencil-square-o"></i> 写到画布
                 </button>
               </div>
-              <p class="text-xs text-gray-400">心里默念一个问题，点“翻一页”随机抽一条答案并大字写到画布；内置 60 条答案。</p>
+              <p class="text-xs text-gray-400">打开页面自动在线加载《答案之书》中文答案（约 280 条，失败用内置 120 条），点“翻一页”随机抽一条大字写到画布，抽完一轮前不重复。</p>
             </div>
 
             <div id="panel-quote" class="space-y-3 hidden">
@@ -368,7 +368,7 @@
                   <i class="fa fa-pencil-square-o"></i> 写到画布
                 </button>
               </div>
-              <p class="text-xs text-gray-400">“换一批”从一言（文学/哲学/诗词）在线拉 5 条并带作者/出处，失败自动用内置名言。</p>
+              <p class="text-xs text-gray-400">打开页面自动从一言（文学/哲学/诗词）在线拉 8 条并带作者/出处，“换一批”再拉一批，失败自动用内置名言（48 条）。</p>
             </div>
           </div>
 
@@ -1463,6 +1463,36 @@
       });
     });
 
+    // ---------- 文字卡片共用工具：洗牌 / 不重复随机 ----------
+    function shuffleArr(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    // 随机取一个下标，尽量不与上一次相同（len<=1 时返回 0）
+    function pickIndexNoRepeat(len, lastIdx) {
+      if (len <= 1) return 0;
+      let i = Math.floor(Math.random() * (len - 1));
+      if (lastIdx >= 0 && i >= lastIdx) i++;
+      return i;
+    }
+    // 列表填进下拉框并随机选中一项；返回选中的下标
+    function fillSelectRandom(selId, list) {
+      const sel = document.getElementById(selId);
+      sel.innerHTML = '';
+      list.forEach((t, i) => {
+        const o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = t.length > 20 ? t.slice(0, 20) + '…' : t;
+        sel.appendChild(o);
+      });
+      const idx = Math.floor(Math.random() * list.length);
+      sel.value = String(idx);
+      return idx;
+    }
+
     // ---------- 冷笑话 ----------
     const FALLBACK_JOKES = [
       '从前有个人叫小菜，后来他被端走了。',
@@ -1487,30 +1517,37 @@
       '为什么数学老师说我的答案“离谱”？因为我离标准答案越来越远了。',
       '一只北极熊在雪地里吃冰棍，它说：真冷。可它本来就是北极熊。',
       '我决定开始存钱，于是我把钱包换成了密码锁——结果密码忘了。',
+      '为什么企鹅的肚子是白的？因为手短，只能洗到肚子。',
+      '考试最痛苦的事：会做的题在背面，背面没时间做。',
+      '为什么数学书总是很忧郁？因为它有太多问题。',
+      '为什么电脑总是很冷？因为它有很多 Windows（窗）。',
+      '为什么书总是很累？因为它有太多故事。',
+      '我问风扇我丑吗，它摇了一晚上的头。',
+      '今天去银行取钱，机器提示“余额不足”，我看了看余额，觉得它说得对。',
+      '我问我妈我帅不帅，我妈说：你先把碗洗了。',
+      '别人减肥是“掉秤”，我减肥是“掉头发”。',
+      '闹钟叫醒的不是我，是我的脾气。',
+      '为什么我这么爱睡觉？因为梦里什么都有。',
+      '蚊子给我发了个红包，我给它回了个巴掌。',
+      '为什么镜子里的我比照片里的我好看？因为镜子不会拍照。',
+      '我的记性很好，好到记得每一件不想记得的事。',
     ];
     let jokeList = [];
+    let lastJokeIdx = -1;
 
     function setJokeList(list) {
-      jokeList = list;
-      const sel = document.getElementById('joke-select');
-      sel.innerHTML = '';
-      list.forEach((j, i) => {
-        const o = document.createElement('option');
-        o.value = String(i);
-        o.textContent = j.length > 20 ? j.slice(0, 20) + '…' : j;
-        sel.appendChild(o);
-      });
-      sel.value = '0';
+      jokeList = shuffleArr(list.slice());
+      lastJokeIdx = fillSelectRandom('joke-select', jokeList);
     }
 
-    // 从一言（抖机灵类别）拉 5 条；失败/不足自动用内置列表兜底
+    // 从一言（抖机灵类别）并发拉 8 条；失败/不足用内置冷笑话兜底（也打乱）
     async function fetchJokes() {
       const btn = document.getElementById('joke-fetch-button');
       btn.disabled = true;
       const got = [];
       try {
         const reqs = [];
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 8; i++) {
           reqs.push(fetch('https://v1.hitokoto.cn/?c=l&encode=json', { cache: 'no-store' })
             .then((r) => (r.ok ? r.json() : null))
             .then((d) => (d && d.hitokoto) ? String(d.hitokoto).trim() : null)
@@ -1519,12 +1556,12 @@
         const res = await Promise.all(reqs);
         res.forEach((t) => { if (t && !got.includes(t)) got.push(t); });
       } catch (err) { /* 忽略，走兜底 */ }
-      if (got.length < 3) {
+      if (got.length < 4) {
         setJokeList(FALLBACK_JOKES.slice());
-        console.log('在线笑话获取失败，改用内置冷笑话');
+        console.log('在线冷笑话获取失败，改用内置冷笑话（已随机打乱）');
       } else {
         setJokeList(got);
-        console.log(`已从一言获取 ${got.length} 条冷笑话`);
+        console.log(`已从一言在线获取 ${got.length} 条冷笑话（已打乱）`);
       }
       btn.disabled = false;
     }
@@ -1546,11 +1583,12 @@
     // 把一段文字自动换行、自动缩字号，居中画到照片区域（卡片框的白边内）；sizes 可指定候选字号（从大到小）
     // 文字在"卡片空间"排版，随画框旋转一起转
     function renderTextToCanvas(text, sizes) {
-      // SimHei（中易黑体）笔画更粗、更均匀，1bpp 下比雅黑完整；手机没有 SimHei 时回退雅黑/苹方
-      const font = "SimHei,'Microsoft YaHei','PingFang SC',sans-serif";
+      // 与绘图工具“等宽”一致：Consolas/Courier New 无中文字形，中文回退系统宋体风格（细笔画，接近截图效果）
+      const font = "Consolas,'Courier New',monospace";
       const pr = getPhotoRectCard();
       const maxW = pr.w - 12;
       const cand = sizes || [15, 14, 13, 12, 11, 10, 9];
+      const NO_LEAD = '，。、；：？！）》」』”’…—·,.;:?!)]}';   // 避头尾：这些标点不放到行首
       epdCtx.textBaseline = 'top';
       epdCtx.textAlign = 'left';
       let chosen = null;
@@ -1562,7 +1600,10 @@
         for (const ch of text) {
           if (ch === '\n') { lines.push(cur); cur = ''; continue; }
           const t = cur + ch;
-          if (epdCtx.measureText(t).width > maxW && cur !== '') { lines.push(cur); cur = ch; } else cur = t;
+          if (epdCtx.measureText(t).width > maxW && cur !== '') {
+            if (NO_LEAD.includes(ch)) cur = t;          // 标点不落行首：挂在行尾（略微超宽）
+            else { lines.push(cur); cur = ch; }
+          } else cur = t;
         }
         if (cur !== '') lines.push(cur);
         if (lines.length * lineH <= pr.h - 8) { chosen = { size, lineH, lines }; break; }
@@ -1577,6 +1618,7 @@
         for (const ch of text) {
           const t = cur + ch;
           if (epdCtx.measureText(t).width > maxW && cur !== '') {
+            if (NO_LEAD.includes(ch)) { cur = t; continue; }   // 标点不落行首
             lines.push(cur); cur = ch;
             if (lines.length >= maxLines) break;
           } else cur = t;
@@ -1617,7 +1659,8 @@
     document.getElementById('joke-fetch-button').addEventListener('click', fetchJokes);
     document.getElementById('joke-random-button').addEventListener('click', () => {
       if (!jokeList.length) { console.log('请先点“换一批”'); return; }
-      const idx = Math.floor(Math.random() * jokeList.length);
+      const idx = pickIndexNoRepeat(jokeList.length, lastJokeIdx);
+      lastJokeIdx = idx;
       document.getElementById('joke-select').value = String(idx);
       const c = renderTextToCanvas(jokeList[idx]);
       console.log(`冷笑话: ${jokeList[idx]}（${c.size}px，${c.lines.length} 行）`);
@@ -1630,9 +1673,11 @@
       const c = renderTextToCanvas(text);
       console.log(`已写到画布: ${text}（${c.size}px，${c.lines.length} 行）`);
     });
+
     // ---------- 答案之书 ----------
     const ANSWER_SIZES = [26, 24, 22, 20, 18, 16, 14, 12, 10];
-    const ANSWERS = [
+    // 内置兜底答案（在线拉不到时用）
+    let ANSWERS = [
       '是的。', '不是。', '也许。', '再等等。', '现在还不是时候。', '毫无疑问。',
       '绝对如此。', '顺其自然。', '相信你的直觉。', '答案就在你心里。', '放手去做吧。', '别做。',
       '需要更多时间。', '会有好结果的。', '结果可能出乎意料。', '不要抱太大希望。', '时机未到。', '就是现在。',
@@ -1643,9 +1688,22 @@
       '坚持原计划。', '需要更多信息。', '问问自己真正想要什么。', '对别人诚实一点。', '先照顾好自己。', '多花点时间。',
       '别害怕。', '值得等待。', '别回头。', '开始行动。', '说“好”。', '说“不”。',
       '需要休息一下。', '不要依赖别人。', '靠自己。', '会有惊喜。', '低调一点。', '大胆一点。',
+      '不会。', '会的。', '先别急。', '相信它。', '别怀疑。', '再看一遍。',
+      '问问朋友。', '答案显而易见。', '你会喜欢的。', '结果会好的。', '需要一点勇气。', '别等了。',
+      '现在就去。', '谨慎一点。', '保持乐观。', '别太在意。', '没那么严重。', '没那么简单。',
+      '别抱幻想。', '大胆去试。', '听听内心的声音。', '不要告诉别人。', '说出来吧。', '换个方向。',
+      '别回头，往前走。', '让时间来回答。', '你会明白的。', '接受现实吧。', '别太苛刻。', '对自己好一点。',
+      '马上行动。', '再等一天。', '可能会失败。', '会成功的。', '别放弃希望。', '保持好奇心。',
+      '不要后悔。', '问问专家。', '靠自己最稳。', '跟着感觉走。', '注意细节。', '别拖了。',
+      '一切都会过去。', '这是最好的安排。', '未必是坏事。', '想清楚再说。', '别怕犯错。', '值得冒险。',
+      '稳一点好。', '学会说不。', '认真对待。', '轻松一点。', '会有帮助的。', '别太贪心。',
+      '适可而止。', '多听少说。', '保持沉默。', '不必解释。', '给自己时间。',
     ];
+    let answerBag = [];     // 抽签袋：这一轮抽过的不会再抽到，抽完自动重洗
 
-    function initAnswers() {
+    // 设置答案列表：填下拉框、洗牌、随机选中一条（不再固定第一条）
+    function setAnswerList(list) {
+      ANSWERS = list;
       const sel = document.getElementById('answer-select');
       sel.innerHTML = '';
       ANSWERS.forEach((a, i) => {
@@ -1654,10 +1712,37 @@
         o.textContent = a;
         sel.appendChild(o);
       });
-      sel.value = '0';
+      answerBag = shuffleArr(ANSWERS.map((_, i) => i));
+      const idx = answerBag.pop();
+      sel.value = String(idx);
+    }
+    // 从抽签袋里取一条（不重复）
+    function drawAnswerIndex() {
+      if (!answerBag.length) answerBag = shuffleArr(ANSWERS.map((_, i) => i));
+      return answerBag.pop();
+    }
+    // 在线拉取《答案之书》中文答案（GitHub 数据经 jsDelivr，CORS *）；失败用内置兜底
+    async function fetchAnswersOnline() {
+      try {
+        const r = await fetch('https://cdn.jsdelivr.net/gh/rdhuht/The_book_of_answers@master/src/answers.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error('http ' + r.status);
+        const data = await r.json();
+        const seen = new Set();
+        const list = [];
+        data.forEach((it) => {
+          const t = it && it.CN ? String(it.CN).trim() : '';
+          if (t && !seen.has(t)) { seen.add(t); list.push(t); }
+        });
+        if (list.length < 20) throw new Error('too few');
+        setAnswerList(list);
+        console.log(`已在线加载答案之书 ${list.length} 条（已打乱，翻页不重复）`);
+      } catch (e) {
+        setAnswerList(ANSWERS.slice());
+        console.log('答案之书在线加载失败，改用内置答案（已随机打乱）');
+      }
     }
     document.getElementById('answer-draw-button').addEventListener('click', () => {
-      const idx = Math.floor(Math.random() * ANSWERS.length);
+      const idx = drawAnswerIndex();
       document.getElementById('answer-select').value = String(idx);
       const c = renderTextToCanvas(ANSWERS[idx], ANSWER_SIZES);
       console.log(`答案之书: ${ANSWERS[idx]}（${c.size}px，${c.lines.length} 行）`);
@@ -1688,27 +1773,50 @@
       '天才是百分之一的灵感加百分之九十九的汗水。 —— 爱迪生',
       '如果你因失去了太阳而流泪，那么你也将失去群星。 —— 泰戈尔',
       '冬天来了，春天还会远吗？ —— 雪莱',
+      '人生的价值，并不是用时间，而是用深度去衡量的。 —— 列夫·托尔斯泰',
+      '世上只有一种英雄主义，就是在认清生活真相之后依然热爱生活。 —— 罗曼·罗兰',
+      '成功不是终点，失败也不是终结，唯有勇气才是永恒。 —— 丘吉尔',
+      '种一棵树最好的时间是十年前，其次是现在。 —— 谚语',
+      '读万卷书，行万里路。 —— 董其昌',
+      '海内存知己，天涯若比邻。 —— 王勃',
+      '会当凌绝顶，一览众山小。 —— 杜甫',
+      '欲穷千里目，更上一层楼。 —— 王之涣',
+      '穷则独善其身，达则兼济天下。 —— 孟子',
+      '己所不欲，勿施于人。 —— 孔子',
+      '学而不思则罔，思而不学则殆。 —— 孔子',
+      '工欲善其事，必先利其器。 —— 孔子',
+      '三人行，必有我师焉。 —— 孔子',
+      '千里之堤，溃于蚁穴。 —— 韩非子',
+      '祸兮福之所倚，福兮祸之所伏。 —— 老子',
+      '合抱之木，生于毫末；九层之台，起于累土。 —— 老子',
+      '锲而不舍，金石可镂。 —— 荀子',
+      '生于忧患，死于安乐。 —— 孟子',
+      '天将降大任于是人也，必先苦其心志。 —— 孟子',
+      '非淡泊无以明志，非宁静无以致远。 —— 诸葛亮',
+      '落红不是无情物，化作春泥更护花。 —— 龚自珍',
+      '沉舟侧畔千帆过，病树前头万木春。 —— 刘禹锡',
+      '问渠那得清如许？为有源头活水来。 —— 朱熹',
+      '不畏浮云遮望眼，只缘身在最高层。 —— 王安石',
+      '人生自古谁无死？留取丹心照汗青。 —— 文天祥',
+      '生活不止眼前的苟且，还有诗和远方。 —— 高晓松',
+      '你若盛开，清风自来。 —— 佚名',
+      '越努力，越幸运。 —— 佚名',
+      '保持热爱，奔赴山海。 —— 佚名',
+      '慢慢来，比较快。 —— 佚名',
     ];
     let quoteList = [];
+    let lastQuoteIdx = -1;
 
     function setQuoteList(list) {
-      quoteList = list;
-      const sel = document.getElementById('quote-select');
-      sel.innerHTML = '';
-      list.forEach((q, i) => {
-        const o = document.createElement('option');
-        o.value = String(i);
-        o.textContent = q.length > 20 ? q.slice(0, 20) + '…' : q;
-        sel.appendChild(o);
-      });
-      sel.value = '0';
+      quoteList = shuffleArr(list.slice());
+      lastQuoteIdx = fillSelectRandom('quote-select', quoteList);
     }
 
-    // 一言: 文学(d) / 哲学(k) / 诗词(i)，各拉一条并带上作者/出处；失败/不足用内置名言兜底
+    // 一言: 文学(d) / 哲学(k) / 诗词(i) 轮换并发拉 8 条，带作者/出处；失败/不足用内置名言兜底（也打乱）
     async function fetchQuotes() {
       const btn = document.getElementById('quote-fetch-button');
       btn.disabled = true;
-      const cats = ['d', 'k', 'i', 'd', 'k'];
+      const cats = ['d', 'k', 'i', 'd', 'k', 'i', 'd', 'k'];
       const got = [];
       try {
         const reqs = cats.map((c) => fetch(`https://v1.hitokoto.cn/?c=${c}&encode=json`, { cache: 'no-store' })
@@ -1722,12 +1830,12 @@
         const res = await Promise.all(reqs);
         res.forEach((t) => { if (t && !got.includes(t)) got.push(t); });
       } catch (err) { /* 忽略，走兜底 */ }
-      if (got.length < 3) {
+      if (got.length < 4) {
         setQuoteList(FALLBACK_QUOTES.slice());
-        console.log('在线名言获取失败，改用内置名人名言');
+        console.log('在线名言获取失败，改用内置名人名言（已随机打乱）');
       } else {
         setQuoteList(got);
-        console.log(`已从一言获取 ${got.length} 条名人名言`);
+        console.log(`已从一言在线获取 ${got.length} 条名人名言（已打乱）`);
       }
       btn.disabled = false;
     }
@@ -1735,7 +1843,8 @@
     document.getElementById('quote-fetch-button').addEventListener('click', fetchQuotes);
     document.getElementById('quote-random-button').addEventListener('click', () => {
       if (!quoteList.length) { console.log('请先点“换一批”'); return; }
-      const idx = Math.floor(Math.random() * quoteList.length);
+      const idx = pickIndexNoRepeat(quoteList.length, lastQuoteIdx);
+      lastQuoteIdx = idx;
       document.getElementById('quote-select').value = String(idx);
       const c = renderTextToCanvas(quoteList[idx]);
       console.log(`名人名言: ${quoteList[idx]}（${c.size}px，${c.lines.length} 行）`);
@@ -1782,9 +1891,13 @@
     });
 
     setJokeList(FALLBACK_JOKES.slice());
-    initAnswers();
+    setAnswerList(ANSWERS.slice());
     setQuoteList(FALLBACK_QUOTES.slice());
     drawCropPreview();
+    // 页面打开就自动在线拉取内容（尽量在线；失败自动保留内置兜底）
+    fetchAnswersOnline();
+    fetchQuotes();
+    fetchJokes();
 
     // ---------- 画布交互绘制 ----------
     function canvasPos(ev) {
