@@ -81,6 +81,7 @@
     @font-face { font-family: 'GuMing';     src: url('fonts/guming.woff2') format('woff2'); font-display: swap; }
     @font-face { font-family: 'YNSXingShu'; src: url('fonts/yangningshi.woff2') format('woff2'); font-display: swap; }
     @font-face { font-family: 'YunQue';     src: url('fonts/yunque.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'SongTi';     src: url('fonts/simsun.woff2') format('woff2'); font-display: swap; }
   </style>
 </head>
 
@@ -292,7 +293,7 @@
                 <label class="text-sm text-gray-500" for="draw-font">字体选择</label>
                 <select id="draw-font" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
                   <option value="'Microsoft YaHei','PingFang SC',sans-serif" selected>黑体</option>
-                  <option value="SimSun,'Songti SC',serif">宋体</option>
+                  <option value="'SongTi','SimSun','Songti SC',serif">宋体</option>
                   <option value="KaiTi,'Kaiti SC',cursive">楷体</option>
                   <option value="Consolas,'Courier New',monospace">等宽</option>
                   <option value="'WQYongLe','方正文沁永乐大典体','方正文沁永樂大典體R BIG5',serif">方正文沁永乐大典体</option>
@@ -1581,10 +1582,9 @@
     }
 
     // 把一段文字自动换行、自动缩字号，居中画到照片区域（卡片框的白边内）；sizes 可指定候选字号（从大到小）
-    // 文字在"卡片空间"排版，随画框旋转一起转
-    function renderTextToCanvas(text, sizes) {
-      // 与绘图工具“等宽”一致：Consolas/Courier New 无中文字形，中文回退系统宋体风格（细笔画，接近截图效果）
-      const font = "Consolas,'Courier New',monospace";
+    // 文字在"卡片空间"排版，随画框旋转一起转；fontStack 可选（默认等宽，答案之书/名人名言传宋体）
+    function renderTextToCanvas(text, sizes, fontStack) {
+      const font = fontStack || "Consolas,'Courier New',monospace";
       const pr = getPhotoRectCard();
       const maxW = pr.w - 12;
       const cand = sizes || [15, 14, 13, 12, 11, 10, 9];
@@ -1657,25 +1657,30 @@
     }
 
     document.getElementById('joke-fetch-button').addEventListener('click', fetchJokes);
-    document.getElementById('joke-random-button').addEventListener('click', () => {
+    document.getElementById('joke-random-button').addEventListener('click', async () => {
       if (!jokeList.length) { console.log('请先点“换一批”'); return; }
       const idx = pickIndexNoRepeat(jokeList.length, lastJokeIdx);
       lastJokeIdx = idx;
       document.getElementById('joke-select').value = String(idx);
-      const c = renderTextToCanvas(jokeList[idx]);
+      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
+      const c = renderTextToCanvas(jokeList[idx], QUOTE_SIZES, TEXT_FONT_SONGTI);
       console.log(`冷笑话: ${jokeList[idx]}（${c.size}px，${c.lines.length} 行）`);
     });
-    document.getElementById('joke-draw-button').addEventListener('click', () => {
+    document.getElementById('joke-draw-button').addEventListener('click', async () => {
       if (!jokeList.length) { console.log('请先点“换一批”获取冷笑话'); return; }
       const idx = parseInt(document.getElementById('joke-select').value, 10) || 0;
       const text = jokeList[idx];
       if (!text) return;
-      const c = renderTextToCanvas(text);
+      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
+      const c = renderTextToCanvas(text, QUOTE_SIZES, TEXT_FONT_SONGTI);
       console.log(`已写到画布: ${text}（${c.size}px，${c.lines.length} 行）`);
     });
 
     // ---------- 答案之书 ----------
-    const ANSWER_SIZES = [26, 24, 22, 20, 18, 16, 14, 12, 10];
+    // 答案之书 / 名人名言统一：宋体 16px（放不下再逐级缩小）
+    const TEXT_FONT_SONGTI = "'SongTi','SimSun','Songti SC',serif";   // 内嵌宋体 woff2 优先，回退系统宋体
+    const ANSWER_SIZES = [16, 15, 14, 13, 12, 11, 10, 9];
+    const QUOTE_SIZES = [16, 15, 14, 13, 12, 11, 10, 9];
     // 内置兜底答案（在线拉不到时用）
     let ANSWERS = [
       '是的。', '不是。', '也许。', '再等等。', '现在还不是时候。', '毫无疑问。',
@@ -1741,15 +1746,17 @@
         console.log('答案之书在线加载失败，改用内置答案（已随机打乱）');
       }
     }
-    document.getElementById('answer-draw-button').addEventListener('click', () => {
+    document.getElementById('answer-draw-button').addEventListener('click', async () => {
       const idx = drawAnswerIndex();
       document.getElementById('answer-select').value = String(idx);
-      const c = renderTextToCanvas(ANSWERS[idx], ANSWER_SIZES);
+      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
+      const c = renderTextToCanvas(ANSWERS[idx], ANSWER_SIZES, TEXT_FONT_SONGTI);
       console.log(`答案之书: ${ANSWERS[idx]}（${c.size}px，${c.lines.length} 行）`);
     });
-    document.getElementById('answer-send-button').addEventListener('click', () => {
+    document.getElementById('answer-send-button').addEventListener('click', async () => {
       const idx = parseInt(document.getElementById('answer-select').value, 10) || 0;
-      const c = renderTextToCanvas(ANSWERS[idx], ANSWER_SIZES);
+      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
+      const c = renderTextToCanvas(ANSWERS[idx], ANSWER_SIZES, TEXT_FONT_SONGTI);
       console.log(`已写到画布: ${ANSWERS[idx]}（${c.size}px，${c.lines.length} 行）`);
     });
 
@@ -1841,20 +1848,22 @@
     }
 
     document.getElementById('quote-fetch-button').addEventListener('click', fetchQuotes);
-    document.getElementById('quote-random-button').addEventListener('click', () => {
+    document.getElementById('quote-random-button').addEventListener('click', async () => {
       if (!quoteList.length) { console.log('请先点“换一批”'); return; }
       const idx = pickIndexNoRepeat(quoteList.length, lastQuoteIdx);
       lastQuoteIdx = idx;
       document.getElementById('quote-select').value = String(idx);
-      const c = renderTextToCanvas(quoteList[idx]);
+      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
+      const c = renderTextToCanvas(quoteList[idx], QUOTE_SIZES, TEXT_FONT_SONGTI);
       console.log(`名人名言: ${quoteList[idx]}（${c.size}px，${c.lines.length} 行）`);
     });
-    document.getElementById('quote-draw-button').addEventListener('click', () => {
+    document.getElementById('quote-draw-button').addEventListener('click', async () => {
       if (!quoteList.length) { console.log('请先点“换一批”获取名言'); return; }
       const idx = parseInt(document.getElementById('quote-select').value, 10) || 0;
       const text = quoteList[idx];
       if (!text) return;
-      const c = renderTextToCanvas(text);
+      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
+      const c = renderTextToCanvas(text, QUOTE_SIZES, TEXT_FONT_SONGTI);
       console.log(`已写到画布: ${text}（${c.size}px，${c.lines.length} 行）`);
     });
 
@@ -1898,6 +1907,7 @@
     fetchAnswersOnline();
     fetchQuotes();
     fetchJokes();
+    ensureFontLoaded(16, TEXT_FONT_SONGTI);   // 预加载内嵌宋体（文字卡片用）
 
     // ---------- 画布交互绘制 ----------
     function canvasPos(ev) {
