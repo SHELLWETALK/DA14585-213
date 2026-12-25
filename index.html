@@ -81,7 +81,9 @@
     @font-face { font-family: 'GuMing';     src: url('fonts/guming.woff2') format('woff2'); font-display: swap; }
     @font-face { font-family: 'YNSXingShu'; src: url('fonts/yangningshi.woff2') format('woff2'); font-display: swap; }
     @font-face { font-family: 'YunQue';     src: url('fonts/yunque.woff2') format('woff2'); font-display: swap; }
-    @font-face { font-family: 'SongTi';     src: url('fonts/simsun.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'PanHu';      src: url('fonts/panhu.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'FZXS16';     src: url('fonts/fzxs16.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'ArkPixel12'; src: url('fonts/ark12.woff2') format('woff2'); font-display: swap; }
   </style>
 </head>
 
@@ -278,7 +280,7 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="text-sm text-gray-500" for="draw-size">画笔/文字大小</label>
-                <input id="draw-size" type="number" min="1" max="48" value="3" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                <input id="draw-size" type="number" min="1" max="64" value="3" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
               </div>
               <div>
                 <label class="text-sm text-gray-500" for="draw-color">颜色选择</label>
@@ -292,14 +294,24 @@
               <div>
                 <label class="text-sm text-gray-500" for="draw-font">字体选择</label>
                 <select id="draw-font" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
-                  <option value="'Microsoft YaHei','PingFang SC',sans-serif" selected>黑体</option>
-                  <option value="'SongTi','SimSun','Songti SC',serif">宋体</option>
-                  <option value="KaiTi,'Kaiti SC',cursive">楷体</option>
-                  <option value="Consolas,'Courier New',monospace">等宽</option>
+                  <!-- 字体列表与文字卡片 #text-font 保持一致（17 项，值完全相同，改一处要同步另一处） -->
+                  <option value="Consolas,'Courier New',monospace">默认（等宽）</option>
+                  <option value="SimHei,'Heiti SC','PingFang SC',sans-serif">黑体</option>
+                  <option value="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" selected>微软雅黑</option>
+                  <option value="SimSun,'Songti SC','STSong','Noto Serif CJK SC',serif">宋体</option>
+                  <option value="KaiTi,'Kaiti SC','STKaiti',serif">楷体</option>
+                  <option value="FangSong,'STFangsong','FangSong_GB2312',serif">仿宋</option>
+                  <option value="LiSu,'STLiti','Baoli SC',serif">隶书</option>
+                  <option value="YouYuan,'Yuanti SC','STYuanti',sans-serif">幼圆</option>
+                  <option value="STXingkai,'Xingkai SC',cursive">华文行楷</option>
+                  <option value="STXinwei,'Weibei SC',serif">华文新魏</option>
                   <option value="'WQYongLe','方正文沁永乐大典体','方正文沁永樂大典體R BIG5',serif">方正文沁永乐大典体</option>
                   <option value="'GuMing','古茗体','guming',cursive">古茗体</option>
                   <option value="'YNSXingShu','方正杨凝式行书','方正杨凝式行书 简',cursive">方正杨凝式行书</option>
                   <option value="'YunQue','方正云雀体 简','方正云雀体','FZYUNQUETS',cursive">方正云雀体</option>
+                  <option value="'PanHu','方正可变潘虎包装体 简','方正潘虎包装体',sans-serif">方正潘虎包装体</option>
+                  <option value="'FZXS16','方正像素16',monospace">方正像素16</option>
+                  <option value="'ArkPixel12','Ark Pixel 12px',monospace">方舟像素12</option>
                 </select>
               </div>
               <div>
@@ -317,6 +329,50 @@
               <button id="tab-answer" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg text-sm font-medium">答案之书</button>
               <button id="tab-quote" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg text-sm font-medium">名人名言</button>
             </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="col-span-2">
+                <label class="text-sm text-gray-500" for="text-font">文字字体</label>
+                <select id="text-font" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                  <!-- 字体列表与绘图工具 #draw-font 保持一致（17 项，值完全相同，改一处要同步另一处） -->
+                  <option value="Consolas,'Courier New',monospace" selected>默认（等宽）</option>
+                  <option value="SimHei,'Heiti SC','PingFang SC',sans-serif">黑体</option>
+                  <option value="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">微软雅黑</option>
+                  <option value="SimSun,'Songti SC','STSong','Noto Serif CJK SC',serif">宋体</option>
+                  <option value="KaiTi,'Kaiti SC','STKaiti',serif">楷体</option>
+                  <option value="FangSong,'STFangsong','FangSong_GB2312',serif">仿宋</option>
+                  <option value="LiSu,'STLiti','Baoli SC',serif">隶书</option>
+                  <option value="YouYuan,'Yuanti SC','STYuanti',sans-serif">幼圆</option>
+                  <option value="STXingkai,'Xingkai SC',cursive">华文行楷</option>
+                  <option value="STXinwei,'Weibei SC',serif">华文新魏</option>
+                  <option value="'WQYongLe','方正文沁永乐大典体','方正文沁永樂大典體R BIG5',serif">方正文沁永乐大典体</option>
+                  <option value="'GuMing','古茗体','guming',cursive">古茗体</option>
+                  <option value="'YNSXingShu','方正杨凝式行书','方正杨凝式行书 简',cursive">方正杨凝式行书</option>
+                  <option value="'YunQue','方正云雀体 简','方正云雀体','FZYUNQUETS',cursive">方正云雀体</option>
+                  <option value="'PanHu','方正可变潘虎包装体 简','方正潘虎包装体',sans-serif">方正潘虎包装体</option>
+                  <option value="'FZXS16','方正像素16',monospace">方正像素16</option>
+                  <option value="'ArkPixel12','Ark Pixel 12px',monospace">方舟像素12</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm text-gray-500" for="text-size">字号</label>
+                <select id="text-size" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                  <option value="auto" selected>自动</option>
+                  <option value="64">64</option>
+                  <option value="48">48</option>
+                  <option value="40">40</option>
+                  <option value="32">32</option>
+                  <option value="24">24</option>
+                  <option value="20">20</option>
+                  <option value="16">16</option>
+                  <option value="14">14</option>
+                  <option value="12">12</option>
+                  <option value="10">10</option>
+                  <option value="9">9</option>
+                </select>
+              </div>
+            </div>
+            <p class="text-xs text-gray-400">字号“自动”从 16 起放不下逐级缩小；固定字号放不下会截断加省略号。像素字体（方正像素16 / 方舟像素12）可按原生字号整数倍放大（16/32/48/64 或 12/24/48），非整数倍的选项会自动置灰。</p>
 
             <div id="panel-joke" class="space-y-3">
               <div>
@@ -1582,9 +1638,10 @@
     }
 
     // 把一段文字自动换行、自动缩字号，居中画到照片区域（卡片框的白边内）；sizes 可指定候选字号（从大到小）
-    // 文字在"卡片空间"排版，随画框旋转一起转；fontStack 可选（默认等宽，答案之书/名人名言传宋体）
-    function renderTextToCanvas(text, sizes, fontStack) {
+    // 文字在"卡片空间"排版，随画框旋转一起转；fontStack 可选（默认等宽，文字卡片由 #text-font 下拉指定）
+    function renderTextToCanvas(text, sizes, fontStack, opts) {
       const font = fontStack || "Consolas,'Courier New',monospace";
+      const pixel = !!(opts && opts.pixel);   // 像素字体：不加描边、二值化阈值 128
       const pr = getPhotoRectCard();
       const maxW = pr.w - 12;
       const cand = sizes || [15, 14, 13, 12, 11, 10, 9];
@@ -1638,7 +1695,7 @@
       epdCtx.textAlign = 'left';
       const totalH = chosen.lines.length * chosen.lineH;
       let y = Math.round(pr.y + (pr.h - totalH) / 2) + 1;
-      const thicken = chosen.size <= 12 ? 0.5 : 0;   // 小字号补 0.5px 描边，防止细笔画二值化时断掉
+      const thicken = (!pixel && chosen.size <= 12) ? 0.5 : 0;   // 小字号补 0.5px 描边，防止细笔画二值化时断掉（像素字体不描边，否则点阵会糊）
       for (const ln of chosen.lines) {
         const w = epdCtx.measureText(ln).width;
         const px = Math.round(pr.x + (pr.w - w) / 2);
@@ -1650,7 +1707,7 @@
         y += chosen.lineH;
       }
       epdCtx.restore();
-      binarizeCanvas(170);   // 阈值 170（原 128 会把 15px 以下的细横/点当白丢掉，笔画就断了）
+      binarizeCanvas(pixel ? 128 : 170);   // 普通字体 170（原 128 会把 15px 以下的细横/点当白丢掉）；像素字体 128（170 会把点阵边缘灰阶涂粗）
       drawFrame();
       canvasKind = 'text';
       return chosen;
@@ -1662,8 +1719,10 @@
       const idx = pickIndexNoRepeat(jokeList.length, lastJokeIdx);
       lastJokeIdx = idx;
       document.getElementById('joke-select').value = String(idx);
-      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
-      const c = renderTextToCanvas(jokeList[idx], QUOTE_SIZES, TEXT_FONT_SONGTI);
+      const fi = getTextFontInfo();
+      const sizes = getTextSizes(fi.pixel);
+      await ensureFontLoaded(sizes[0], fi.stack);
+      const c = renderTextToCanvas(jokeList[idx], sizes, fi.stack, fi);
       console.log(`冷笑话: ${jokeList[idx]}（${c.size}px，${c.lines.length} 行）`);
     });
     document.getElementById('joke-draw-button').addEventListener('click', async () => {
@@ -1671,16 +1730,68 @@
       const idx = parseInt(document.getElementById('joke-select').value, 10) || 0;
       const text = jokeList[idx];
       if (!text) return;
-      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
-      const c = renderTextToCanvas(text, QUOTE_SIZES, TEXT_FONT_SONGTI);
+      const fi = getTextFontInfo();
+      const sizes = getTextSizes(fi.pixel);
+      await ensureFontLoaded(sizes[0], fi.stack);
+      const c = renderTextToCanvas(text, sizes, fi.stack, fi);
       console.log(`已写到画布: ${text}（${c.size}px，${c.lines.length} 行）`);
     });
 
     // ---------- 答案之书 ----------
-    // 答案之书 / 名人名言统一：宋体 16px（放不下再逐级缩小）
-    const TEXT_FONT_SONGTI = "'SongTi','SimSun','Songti SC',serif";   // 内嵌宋体 woff2 优先，回退系统宋体
-    const ANSWER_SIZES = [16, 15, 14, 13, 12, 11, 10, 9];
-    const QUOTE_SIZES = [16, 15, 14, 13, 12, 11, 10, 9];
+    // 文字卡片（冷笑话 / 答案之书 / 名人名言）字体：由 #text-font 下拉选择（设备自带字体或内嵌字体）；字号由 #text-size 选，auto=16 起放不下逐级缩小
+    const TEXT_FONT_DEFAULT = "Consolas,'Courier New',monospace";
+    // 像素字体：字号只能取原生像素尺寸的整数倍（16/32/48/64 或 12/24/48），不加描边、二值化阈值 128
+    const PIXEL_FONTS = {
+      "'FZXS16','方正像素16',monospace": 16,
+      "'ArkPixel12','Ark Pixel 12px',monospace": 12
+    };
+    function getTextFont() {
+      const sel = document.getElementById('text-font');
+      return sel ? sel.value : TEXT_FONT_DEFAULT;
+    }
+    // 当前文字卡片字体配置：{ stack, pixel }（pixel = 原生像素字号，非像素为 0）
+    function getTextFontInfo() {
+      const stack = getTextFont();
+      return { stack, pixel: PIXEL_FONTS[stack] || 0 };
+    }
+    // 字号候选：像素字体=原生字号或整数倍（auto 视为原生字号）；否则 auto=[16..9] 逐级缩小，固定值=[该字号]
+    function getTextSizes(pixel) {
+      const sel = document.getElementById('text-size');
+      const v = sel ? sel.value : 'auto';
+      if (pixel) {
+        const n = parseInt(v, 10);
+        return (v !== 'auto' && n && n % pixel === 0) ? [n] : [pixel];
+      }
+      if (v === 'auto') return [16, 15, 14, 13, 12, 11, 10, 9];
+      return [parseInt(v, 10) || 16];
+    }
+    // 选到像素字体时把非整数倍的字号选项置灰，并把当前无效字号跳到原生字号；切回普通字体全部恢复
+    function syncTextSizeForFont() {
+      const fi = getTextFontInfo();
+      const sel = document.getElementById('text-size');
+      if (!sel) return;
+      [...sel.options].forEach((o) => {
+        if (o.value === 'auto') { o.disabled = false; return; }
+        const n = parseInt(o.value, 10);
+        o.disabled = fi.pixel ? (n % fi.pixel !== 0) : false;
+      });
+      if (fi.pixel) {
+        const cur = parseInt(sel.value, 10);
+        if (sel.value !== 'auto' && (!cur || cur % fi.pixel !== 0)) sel.value = String(fi.pixel);
+      }
+    }
+    // 选字体时提示一下（设备自带字体没装会自动回退，无法可靠检测，不做探测）
+    document.getElementById('text-font').addEventListener('change', () => {
+      syncTextSizeForFont();
+      const sel = document.getElementById('text-font');
+      const name = sel.options[sel.selectedIndex].textContent;
+      const fi = getTextFontInfo();
+      console.log(fi.pixel ? `文字字体: ${name}（像素字体，字号可选 ${fi.pixel} 的整数倍）` : `文字字体: ${name}（设备自带字体，本机没有该字体时会自动回退到系统默认字体）`);
+    });
+    document.getElementById('text-size').addEventListener('change', () => {
+      const sel = document.getElementById('text-size');
+      console.log(`文字字号: ${sel.value === 'auto' ? '自动（放不下自动缩小）' : sel.value + 'px'}`);
+    });
     // 内置兜底答案（在线拉不到时用）
     let ANSWERS = [
       '是的。', '不是。', '也许。', '再等等。', '现在还不是时候。', '毫无疑问。',
@@ -1749,14 +1860,18 @@
     document.getElementById('answer-draw-button').addEventListener('click', async () => {
       const idx = drawAnswerIndex();
       document.getElementById('answer-select').value = String(idx);
-      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
-      const c = renderTextToCanvas(ANSWERS[idx], ANSWER_SIZES, TEXT_FONT_SONGTI);
+      const fi = getTextFontInfo();
+      const sizes = getTextSizes(fi.pixel);
+      await ensureFontLoaded(sizes[0], fi.stack);
+      const c = renderTextToCanvas(ANSWERS[idx], sizes, fi.stack, fi);
       console.log(`答案之书: ${ANSWERS[idx]}（${c.size}px，${c.lines.length} 行）`);
     });
     document.getElementById('answer-send-button').addEventListener('click', async () => {
       const idx = parseInt(document.getElementById('answer-select').value, 10) || 0;
-      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
-      const c = renderTextToCanvas(ANSWERS[idx], ANSWER_SIZES, TEXT_FONT_SONGTI);
+      const fi = getTextFontInfo();
+      const sizes = getTextSizes(fi.pixel);
+      await ensureFontLoaded(sizes[0], fi.stack);
+      const c = renderTextToCanvas(ANSWERS[idx], sizes, fi.stack, fi);
       console.log(`已写到画布: ${ANSWERS[idx]}（${c.size}px，${c.lines.length} 行）`);
     });
 
@@ -1853,8 +1968,10 @@
       const idx = pickIndexNoRepeat(quoteList.length, lastQuoteIdx);
       lastQuoteIdx = idx;
       document.getElementById('quote-select').value = String(idx);
-      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
-      const c = renderTextToCanvas(quoteList[idx], QUOTE_SIZES, TEXT_FONT_SONGTI);
+      const fi = getTextFontInfo();
+      const sizes = getTextSizes(fi.pixel);
+      await ensureFontLoaded(sizes[0], fi.stack);
+      const c = renderTextToCanvas(quoteList[idx], sizes, fi.stack, fi);
       console.log(`名人名言: ${quoteList[idx]}（${c.size}px，${c.lines.length} 行）`);
     });
     document.getElementById('quote-draw-button').addEventListener('click', async () => {
@@ -1862,8 +1979,10 @@
       const idx = parseInt(document.getElementById('quote-select').value, 10) || 0;
       const text = quoteList[idx];
       if (!text) return;
-      await ensureFontLoaded(16, TEXT_FONT_SONGTI);
-      const c = renderTextToCanvas(text, QUOTE_SIZES, TEXT_FONT_SONGTI);
+      const fi = getTextFontInfo();
+      const sizes = getTextSizes(fi.pixel);
+      await ensureFontLoaded(sizes[0], fi.stack);
+      const c = renderTextToCanvas(text, sizes, fi.stack, fi);
       console.log(`已写到画布: ${text}（${c.size}px，${c.lines.length} 行）`);
     });
 
@@ -1907,7 +2026,6 @@
     fetchAnswersOnline();
     fetchQuotes();
     fetchJokes();
-    ensureFontLoaded(16, TEXT_FONT_SONGTI);   // 预加载内嵌宋体（文字卡片用）
 
     // ---------- 画布交互绘制 ----------
     function canvasPos(ev) {
@@ -1996,6 +2114,8 @@
       const fam = (sel.value.match(/^'([^']+)'/) || [])[1];
       const ok = fam && document.fonts ? document.fonts.check(`24px "${fam}"`, '永和') : true;
       console.log(ok ? `字体已就绪: ${name}` : `字体加载失败，将用系统回退字体: ${name}`);
+      const px = PIXEL_FONTS[sel.value];
+      if (px) console.log(`像素字体提示: 字号用 ${px}/${px * 2}/${px * 3}/${px * 4} 等整数倍最清晰，其他字号点阵会错位`);
     });
     epdCanvas.addEventListener('pointermove', (ev) => {
       if (!drawing) return;
