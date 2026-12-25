@@ -87,25 +87,28 @@
     
     <!-- 主内容卡片 -->
     <div class="card-effect p-5 md:p-6 space-y-6">
-      <!-- 控制按钮区域 -->
-      <div class="flex flex-wrap gap-3 md:gap-4">
-        <button id="connect-button" class="bg-primary text-white px-5 py-2.5 rounded-lg flex items-center gap-2 btn-hover font-medium">
+      <!-- 控制按钮区域（紧凑：桌面端一行放 7 个按钮） -->
+      <div class="flex flex-wrap gap-2">
+        <button id="connect-button" class="bg-primary text-white px-3 py-2 rounded-lg flex items-center gap-1.5 btn-hover font-medium text-sm whitespace-nowrap">
           <i class="fa fa-bluetooth"></i> 连接设备
         </button>
-        <button id="setime-button" class="bg-warning text-white px-5 py-2.5 rounded-lg flex items-center gap-2 btn-hover font-medium opacity-50 cursor-not-allowed" disabled>
+        <button id="setime-button" class="bg-warning text-white px-3 py-2 rounded-lg flex items-center gap-1.5 btn-hover font-medium text-sm whitespace-nowrap opacity-50 cursor-not-allowed" disabled>
           <i class="fa fa-clock-o"></i> 同步时间
         </button>
-        <button id="upfirm-button" class="bg-accent text-white px-5 py-2.5 rounded-lg flex items-center gap-2 btn-hover font-medium opacity-50 cursor-not-allowed" disabled>
+        <button id="upfirm-button" class="bg-accent text-white px-3 py-2 rounded-lg flex items-center gap-1.5 btn-hover font-medium text-sm whitespace-nowrap opacity-50 cursor-not-allowed" disabled>
           <i class="fa fa-refresh"></i> 固件升级
         </button>
-        <button id="send90-button" class="bg-secondary text-white px-5 py-2.5 rounded-lg flex items-center gap-2 btn-hover font-medium opacity-50 cursor-not-allowed" disabled>
+        <button id="send90-button" class="bg-secondary text-white px-3 py-2 rounded-lg flex items-center gap-1.5 btn-hover font-medium text-sm whitespace-nowrap opacity-50 cursor-not-allowed" disabled>
           <i class="fa fa-send"></i> 切换时制
         </button>
-        <button id="calibration-button" class="bg-secondary text-white px-5 py-2.5 rounded-lg flex items-center gap-2 btn-hover font-medium opacity-50 cursor-not-allowed" disabled>
+        <button id="calibration-button" class="bg-secondary text-white px-3 py-2 rounded-lg flex items-center gap-1.5 btn-hover font-medium text-sm whitespace-nowrap opacity-50 cursor-not-allowed" disabled>
           <i class="fa fa-wrench"></i> 时间校准
         </button>
-        <button id="clock-button" class="bg-secondary text-white px-5 py-2.5 rounded-lg flex items-center gap-2 btn-hover font-medium opacity-50 cursor-not-allowed need-conn" disabled>
+        <button id="clock-button" class="bg-secondary text-white px-3 py-2 rounded-lg flex items-center gap-1.5 btn-hover font-medium text-sm whitespace-nowrap opacity-50 cursor-not-allowed need-conn" disabled>
           <i class="fa fa-clock-o"></i> 恢复时钟
+        </button>
+        <button id="reset-button" class="bg-danger text-white px-3 py-2 rounded-lg flex items-center gap-1.5 btn-hover font-medium text-sm whitespace-nowrap opacity-50 cursor-not-allowed need-conn" disabled>
+          <i class="fa fa-power-off"></i> 复位
         </button>
         <input type="file" id="image-file" accept="image/*" class="hidden">
       </div>
@@ -163,233 +166,241 @@
         <div id="update_progress" class="hidden"></div>
       </div>
 
-      <!-- 图像处理 / 绘图工具 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
-          <h3 class="font-semibold text-gray-700 flex items-center gap-2">
-            <i class="fa fa-paint-brush text-primary"></i> 图像处理
-          </h3>
-          <div>
-            <label class="text-sm text-gray-500" for="dither-mode">抖动算法</label>
-            <select id="dither-mode" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
-              <option value="binary">二值化处理</option>
-              <option value="bayer">Bayer 抖动</option>
-              <option value="fs">Floyd-Steinberg 抖动</option>
-              <option value="atkinson" selected>Atkinson 抖动 (推荐)</option>
-            </select>
+      <!-- 功能标签卡片 + 画布预览（左：功能标签页；右：画布预览常驻；窄屏画布在上） -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+        <!-- 功能标签卡片 -->
+        <div class="order-2 md:order-1 p-4 bg-white rounded-lg border border-gray-100 space-y-4">
+          <div class="flex flex-wrap gap-1.5">
+            <button id="mtab-image" class="bg-primary text-white px-2 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">图像处理</button>
+            <button id="mtab-crop" class="bg-gray-100 text-gray-600 px-2 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">裁剪旋转</button>
+            <button id="mtab-draw" class="bg-gray-100 text-gray-600 px-2 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">绘图工具</button>
+            <button id="mtab-text" class="bg-gray-100 text-gray-600 px-2 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">文字卡片</button>
+            <button id="mtab-manage" class="bg-gray-100 text-gray-600 px-2 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap">图片管理</button>
           </div>
-          <div>
-            <label class="text-sm text-gray-500" for="dither-threshold">二值化阈值 (0-255)</label>
-            <input id="dither-threshold" type="number" min="0" max="255" value="128" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
-          </div>
-          <div class="grid grid-cols-2 gap-3">
+
+          <!-- 面板：图像处理 -->
+          <div id="mpanel-image" class="space-y-3">
             <div>
-              <label class="text-sm text-gray-500" for="frame-style">画框</label>
-              <select id="frame-style" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
-                <option value="none" selected>无</option>
-                <option value="card">卡片框</option>
+              <label class="text-sm text-gray-500" for="dither-mode">抖动算法</label>
+              <select id="dither-mode" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                <option value="binary">二值化处理</option>
+                <option value="bayer">Bayer 抖动</option>
+                <option value="fs">Floyd-Steinberg 抖动</option>
+                <option value="atkinson" selected>Atkinson 抖动 (推荐)</option>
               </select>
             </div>
             <div>
-              <label class="text-sm text-gray-500" for="frame-width">卡片线宽 (1-3)</label>
-              <input id="frame-width" type="number" min="1" max="3" value="1" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+              <label class="text-sm text-gray-500" for="dither-threshold">二值化阈值 (0-255)</label>
+              <input id="dither-threshold" type="number" min="0" max="255" value="128" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-sm text-gray-500" for="frame-style">画框</label>
+                <select id="frame-style" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                  <option value="none" selected>无</option>
+                  <option value="card">卡片框</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm text-gray-500" for="frame-width">卡片线宽 (1-3)</label>
+                <input id="frame-width" type="number" min="1" max="3" value="1" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+              </div>
+              <div>
+                <label class="text-sm text-gray-500">画框方向</label>
+                <button id="frame-rotate-button" class="mt-1 w-full bg-primary text-white px-3 py-2 rounded-lg btn-hover text-sm font-medium">
+                  <i class="fa fa-rotate-right"></i> 旋转 90°
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="frame-title" type="text" maxlength="16" placeholder="标题（卡片框）" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs bg-gray-50">
+              <input id="frame-sub" type="text" maxlength="24" placeholder="副标题" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs bg-gray-50">
+              <input id="frame-sign" type="text" maxlength="10" placeholder="签名" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs bg-gray-50">
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="pick-image-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                <i class="fa fa-image"></i> 选择图片
+              </button>
+              <button id="random-image-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                <i class="fa fa-random"></i> 随机图片
+              </button>
+              <button id="reprocess-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                <i class="fa fa-refresh"></i> 重新处理
+              </button>
+              <button id="apply-frame-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                <i class="fa fa-square-o"></i> 加画框
+              </button>
+              <button id="clear-canvas-button" class="bg-danger text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                <i class="fa fa-trash-o"></i> 清空画布
+              </button>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <input id="frame-title" type="text" maxlength="16" placeholder="标题（卡片框）" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs bg-gray-50">
-            <input id="frame-sub" type="text" maxlength="24" placeholder="副标题" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs bg-gray-50">
-            <input id="frame-sign" type="text" maxlength="10" placeholder="签名" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs bg-gray-50">
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="pick-image-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-image"></i> 选择图片
-            </button>
-            <button id="random-image-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-random"></i> 随机图片
-            </button>
-            <button id="reprocess-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-refresh"></i> 重新处理
-            </button>
-            <button id="apply-frame-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-square-o"></i> 加画框
-            </button>
-            <button id="clear-canvas-button" class="bg-danger text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-trash-o"></i> 清空画布
-            </button>
-          </div>
-        </div>
 
-        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
-          <h3 class="font-semibold text-gray-700 flex items-center gap-2">
-            <i class="fa fa-pencil text-primary"></i> 绘图工具
-          </h3>
-          <div>
-            <label class="text-sm text-gray-500" for="draw-mode">绘图模式</label>
-            <select id="draw-mode" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
-              <option value="pen" selected>画笔绘制</option>
-              <option value="eraser">橡皮擦</option>
-              <option value="text">文字</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="text-sm text-gray-500" for="draw-size">画笔/文字大小</label>
-              <input id="draw-size" type="number" min="1" max="48" value="3" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+          <!-- 面板：裁剪 / 旋转 -->
+          <div id="mpanel-crop" class="space-y-3 hidden">
+            <div class="flex justify-center">
+              <canvas id="crop-canvas" width="360" height="160" class="border border-gray-200 rounded bg-gray-50 max-w-full cursor-crosshair"
+                      style="touch-action:none"></canvas>
             </div>
+            <div class="flex justify-center gap-2">
+              <button id="zoom-out-button" class="bg-gray-200 text-gray-700 px-3 py-1 rounded-lg text-xs font-medium hover:bg-gray-300">－ 缩小</button>
+              <button id="zoom-in-button" class="bg-gray-200 text-gray-700 px-3 py-1 rounded-lg text-xs font-medium hover:bg-gray-300">＋ 放大</button>
+              <button id="zoom-fit-button" class="bg-gray-200 text-gray-700 px-3 py-1 rounded-lg text-xs font-medium hover:bg-gray-300">适应窗口</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="rotate-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                <i class="fa fa-rotate-right"></i> 旋转 90°
+              </button>
+              <button id="reset-crop-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                <i class="fa fa-undo"></i> 重置选择
+              </button>
+            </div>
+            <p class="text-xs text-gray-400">先“选择图片”或“随机图片”；蓝框固定在预览上，双指捏合/滚轮缩放、放大后框外拖动或双指拖动平移的都是框下的图片，框选范围实时更新；拖框内移动、拖四角改框；框内区域映射到照片区域（卡片框会缩进白边内）。</p>
+          </div>
+
+          <!-- 面板：绘图工具 -->
+          <div id="mpanel-draw" class="space-y-3 hidden">
             <div>
-              <label class="text-sm text-gray-500" for="draw-color">颜色选择</label>
-              <select id="draw-color" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
-                <option value="#000000" selected>黑色</option>
-                <option value="#ffffff">白色</option>
+              <label class="text-sm text-gray-500" for="draw-mode">绘图模式</label>
+              <select id="draw-mode" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                <option value="pen" selected>画笔绘制</option>
+                <option value="eraser">橡皮擦</option>
+                <option value="text">文字</option>
               </select>
             </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="text-sm text-gray-500" for="draw-font">字体选择</label>
-              <select id="draw-font" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
-                <option value="'Microsoft YaHei','PingFang SC',sans-serif" selected>黑体</option>
-                <option value="SimSun,'Songti SC',serif">宋体</option>
-                <option value="KaiTi,'Kaiti SC',cursive">楷体</option>
-                <option value="Consolas,'Courier New',monospace">等宽</option>
-              </select>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-sm text-gray-500" for="draw-size">画笔/文字大小</label>
+                <input id="draw-size" type="number" min="1" max="48" value="3" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+              </div>
+              <div>
+                <label class="text-sm text-gray-500" for="draw-color">颜色选择</label>
+                <select id="draw-color" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                  <option value="#000000" selected>黑色</option>
+                  <option value="#ffffff">白色</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label class="text-sm text-gray-500" for="draw-text">文字内容</label>
-              <input id="draw-text" type="text" maxlength="16" placeholder="文字模式点击画布放置" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-sm text-gray-500" for="draw-font">字体选择</label>
+                <select id="draw-font" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                  <option value="'Microsoft YaHei','PingFang SC',sans-serif" selected>黑体</option>
+                  <option value="SimSun,'Songti SC',serif">宋体</option>
+                  <option value="KaiTi,'Kaiti SC',cursive">楷体</option>
+                  <option value="Consolas,'Courier New',monospace">等宽</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm text-gray-500" for="draw-text">文字内容</label>
+                <input id="draw-text" type="text" maxlength="16" placeholder="文字模式点击画布放置" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+              </div>
+            </div>
+            <p class="text-xs text-gray-400">在右侧“画布预览”上直接绘制；选“文字”时先在“文字内容”里输入文字，再点画布放置。</p>
+          </div>
+
+          <!-- 面板：文字卡片（冷笑话 / 答案之书 / 名人名言） -->
+          <div id="mpanel-text" class="space-y-3 hidden">
+            <div class="flex gap-2">
+              <button id="tab-joke" class="bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-medium">冷笑话</button>
+              <button id="tab-answer" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg text-sm font-medium">答案之书</button>
+              <button id="tab-quote" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg text-sm font-medium">名人名言</button>
+            </div>
+
+            <div id="panel-joke" class="space-y-3">
+              <div>
+                <label class="text-sm text-gray-500" for="joke-select">挑一条</label>
+                <select id="joke-select" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50"></select>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="joke-fetch-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                  <i class="fa fa-refresh"></i> 换一批
+                </button>
+                <button id="joke-random-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                  <i class="fa fa-random"></i> 随机一条
+                </button>
+                <button id="joke-draw-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                  <i class="fa fa-pencil-square-o"></i> 写到画布
+                </button>
+              </div>
+              <p class="text-xs text-gray-400">“换一批”从一言（抖机灵）在线拉 5 条，失败自动用内置冷笑话；文字自动换行/缩字号写进画布，再“上传到设备”存进图片槽。</p>
+            </div>
+
+            <div id="panel-answer" class="space-y-3 hidden">
+              <div>
+                <label class="text-sm text-gray-500" for="answer-select">书里的答案</label>
+                <select id="answer-select" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50"></select>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="answer-draw-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                  <i class="fa fa-random"></i> 翻一页（随机）
+                </button>
+                <button id="answer-send-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                  <i class="fa fa-pencil-square-o"></i> 写到画布
+                </button>
+              </div>
+              <p class="text-xs text-gray-400">心里默念一个问题，点“翻一页”随机抽一条答案并大字写到画布；内置 60 条答案。</p>
+            </div>
+
+            <div id="panel-quote" class="space-y-3 hidden">
+              <div>
+                <label class="text-sm text-gray-500" for="quote-select">挑一条</label>
+                <select id="quote-select" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50"></select>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="quote-fetch-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                  <i class="fa fa-refresh"></i> 换一批
+                </button>
+                <button id="quote-random-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                  <i class="fa fa-random"></i> 随机一条
+                </button>
+                <button id="quote-draw-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                  <i class="fa fa-pencil-square-o"></i> 写到画布
+                </button>
+              </div>
+              <p class="text-xs text-gray-400">“换一批”从一言（文学/哲学/诗词）在线拉 5 条并带作者/出处，失败自动用内置名言。</p>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- 原图裁剪 / 旋转 / 冷笑话 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
+          <!-- 面板：图片管理 -->
+          <div id="mpanel-manage" class="space-y-3 hidden">
+            <div class="flex flex-wrap items-end gap-3">
+              <div>
+                <label class="text-sm text-gray-500" for="slot-select">图片槽位</label>
+                <select id="slot-select" class="mt-1 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+                  <option value="0">图片槽 1</option>
+                  <option value="1">图片槽 2</option>
+                  <option value="2">图片槽 3</option>
+                  <option value="3">图片槽 4</option>
+                </select>
+              </div>
+              <button id="switch-slot-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium opacity-50 cursor-not-allowed need-conn" disabled>
+                <i class="fa fa-eye"></i> 切换图片
+              </button>
+              <button id="upload-image-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium opacity-50 cursor-not-allowed need-conn" disabled>
+                <i class="fa fa-upload"></i> 上传到设备
+              </button>
+              <button id="save-image-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
+                <i class="fa fa-download"></i> 图片数据另存
+              </button>
+            </div>
+            <p class="text-xs text-gray-400">图片槽 1–4 存在设备 Flash 里，断电不丢；"上传到设备"写入所选槽位并显示，"切换图片"直接显示槽位里已存的图片。</p>
+          </div>
+        </div>
+
+        <!-- 画布预览（常驻可见，桌面端跟随滚动） -->
+        <div class="order-1 md:order-2 p-4 bg-white rounded-lg border border-gray-100 space-y-2 md:sticky md:top-4">
           <h3 class="font-semibold text-gray-700 flex items-center gap-2">
-            <i class="fa fa-crop text-primary"></i> 显示区域选择（裁剪 / 旋转）
+            <i class="fa fa-picture-o text-primary"></i> 画布预览
           </h3>
-          <div class="flex justify-center">
-            <canvas id="crop-canvas" width="360" height="160" class="border border-gray-200 rounded bg-gray-50 max-w-full cursor-crosshair"
-                    style="touch-action:none"></canvas>
+          <p class="text-xs text-gray-400">212×104，1bpp；可直接用鼠标/手指在画布上绘制</p>
+          <div class="flex justify-center pt-1">
+            <canvas id="epd-canvas" width="212" height="104" class="border-2 border-primary rounded cursor-crosshair bg-white"
+                    style="width:100%;max-width:636px;image-rendering:pixelated;touch-action:none"></canvas>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="rotate-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-rotate-right"></i> 旋转 90°
-            </button>
-            <button id="reset-crop-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-undo"></i> 重置选择
-            </button>
-          </div>
-          <p class="text-xs text-gray-400">先“选择图片”或“随机图片”；拖动框内移动、拖四角缩放，框内区域映射到照片区域（卡片框会缩进白边内），松手即重画。</p>
-        </div>
-
-        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
-          <h3 class="font-semibold text-gray-700 flex items-center gap-2">
-            <i class="fa fa-smile-o text-primary"></i> 冷笑话
-          </h3>
-          <div>
-            <label class="text-sm text-gray-500" for="joke-select">挑一条</label>
-            <select id="joke-select" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50"></select>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="joke-fetch-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-refresh"></i> 换一批
-            </button>
-            <button id="joke-random-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-random"></i> 随机一条
-            </button>
-            <button id="joke-draw-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-pencil-square-o"></i> 写到画布
-            </button>
-          </div>
-          <p class="text-xs text-gray-400">“换一批”从一言（抖机灵）在线拉 5 条，失败自动用内置冷笑话；文字自动换行/缩字号写进画布，再“上传到设备”存进图片槽。</p>
         </div>
       </div>
 
-      <!-- 答案之书 / 名人名言 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
-          <h3 class="font-semibold text-gray-700 flex items-center gap-2">
-            <i class="fa fa-book text-primary"></i> 答案之书
-          </h3>
-          <div>
-            <label class="text-sm text-gray-500" for="answer-select">书里的答案</label>
-            <select id="answer-select" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50"></select>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="answer-draw-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-random"></i> 翻一页（随机）
-            </button>
-            <button id="answer-send-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-pencil-square-o"></i> 写到画布
-            </button>
-          </div>
-          <p class="text-xs text-gray-400">心里默念一个问题，点“翻一页”随机抽一条答案并大字写到画布；内置 60 条答案。</p>
-        </div>
-
-        <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
-          <h3 class="font-semibold text-gray-700 flex items-center gap-2">
-            <i class="fa fa-quote-left text-primary"></i> 名人名言
-          </h3>
-          <div>
-            <label class="text-sm text-gray-500" for="quote-select">挑一条</label>
-            <select id="quote-select" class="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50"></select>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="quote-fetch-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-refresh"></i> 换一批
-            </button>
-            <button id="quote-random-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-random"></i> 随机一条
-            </button>
-            <button id="quote-draw-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-              <i class="fa fa-pencil-square-o"></i> 写到画布
-            </button>
-          </div>
-          <p class="text-xs text-gray-400">“换一批”从一言（文学/哲学/诗词）在线拉 5 条并带作者/出处，失败自动用内置名言。</p>
-        </div>
-      </div>
-
-      <!-- 画布预览 / 编辑 -->
-      <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-2">
-        <h3 class="font-semibold text-gray-700 flex items-center gap-2">
-          <i class="fa fa-picture-o text-primary"></i> 画布预览
-        </h3>
-        <p class="text-xs text-gray-400">212×104，1bpp；可直接用鼠标/手指在画布上绘制</p>
-        <div class="flex justify-center pt-1">
-          <canvas id="epd-canvas" width="212" height="104" class="border-2 border-primary rounded cursor-crosshair bg-white"
-                  style="width:100%;max-width:636px;image-rendering:pixelated;touch-action:none"></canvas>
-        </div>
-      </div>
-
-      <!-- 图片管理 -->
-      <div class="p-4 bg-white rounded-lg border border-gray-100 space-y-3">
-        <h3 class="font-semibold text-gray-700 flex items-center gap-2">
-          <i class="fa fa-folder-open text-primary"></i> 图片管理
-        </h3>
-        <div class="flex flex-wrap items-end gap-3">
-          <div>
-            <label class="text-sm text-gray-500" for="slot-select">图片槽位</label>
-            <select id="slot-select" class="mt-1 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
-              <option value="0">图片槽 1</option>
-              <option value="1">图片槽 2</option>
-              <option value="2">图片槽 3</option>
-              <option value="3">图片槽 4</option>
-            </select>
-          </div>
-          <button id="switch-slot-button" class="bg-primary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium opacity-50 cursor-not-allowed need-conn" disabled>
-            <i class="fa fa-eye"></i> 切换图片
-          </button>
-          <button id="upload-image-button" class="bg-secondary text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium opacity-50 cursor-not-allowed need-conn" disabled>
-            <i class="fa fa-upload"></i> 上传到设备
-          </button>
-          <button id="save-image-button" class="bg-accent text-white px-4 py-2 rounded-lg btn-hover text-sm font-medium">
-            <i class="fa fa-download"></i> 图片数据另存
-          </button>
-        </div>
-        <p class="text-xs text-gray-400">图片槽 1–4 存在设备 Flash 里，断电不丢；"上传到设备"写入所选槽位并显示，"切换图片"直接显示槽位里已存的图片。</p>
-      </div>
-      
       <!-- 日志终端区域 -->
       <div class="space-y-2">
         <div class="flex justify-between items-center">
@@ -876,6 +887,11 @@
     let crop = null;             // 显示区域 {x, y, w, h}，源图像素坐标
     let cropDrag = null;         // 裁剪框拖动状态
     let cropView = { s: 1, ox: 0, oy: 0 };   // 缩略图映射：源图缩放 s，左上角偏移 (ox, oy)
+    let cropZoom = 1, cropFitS = 1;          // 预览缩放倍数（1=适应窗口，最大 8）
+    let cropPan = { x: 0, y: 0 };            // 预览平移（画布像素，相对居中位置）
+    const cropPointers = new Map();          // 当前按在预览画布上的指针（双指捏合用）
+    let pinchLastDist = 0, cropPanDrag = null;
+    let cropBox = null;                      // 裁剪框（预览画布屏幕坐标）；框固定，图片在框下缩放/平移，crop 由它反算
     let canvasKind = 'empty';    // 画布当前内容: image / text / manual / empty
 
     function clearCanvas() {
@@ -995,6 +1011,21 @@
     }
 
     // ---------- 画框：圆角卡片（顶部三圆点 + 圆角照片 + 底部标题/副标题 + 右下签名） ----------
+    // 画框可整体旋转 90° 的倍数（仅卡片框生效）：0/180° 时卡片空间 212×104，90/270° 时卡片空间 104×212
+    let frameRot = 0;
+    function frameRotation() {
+      return document.getElementById('frame-style').value === 'card' ? frameRot : 0;
+    }
+    function cardSize() {
+      return (frameRotation() % 180 === 0) ? { w: IMG_W, h: IMG_H } : { w: IMG_H, h: IMG_W };
+    }
+    // 把"卡片空间"坐标变换到 212×104 画布空间（save 后调用，用完 restore）
+    function applyFrameTransform() {
+      const rot = frameRotation();
+      if (rot === 90) { epdCtx.translate(IMG_W, 0); epdCtx.rotate(Math.PI / 2); }
+      else if (rot === 180) { epdCtx.translate(IMG_W, IMG_H); epdCtx.rotate(Math.PI); }
+      else if (rot === 270) { epdCtx.translate(0, IMG_H); epdCtx.rotate(-Math.PI / 2); }
+    }
     function getCardCaption() {
       return {
         title: (document.getElementById('frame-title').value || '').trim(),
@@ -1002,7 +1033,7 @@
         sign: (document.getElementById('frame-sign').value || '').trim(),
       };
     }
-    // 画框留白：卡片框顶部留给三圆点，有标题/副标题/签名时底部留给文字带；无画框时照片铺满整屏
+    // 画框留白（卡片空间）：卡片框顶部留给三圆点，有标题/副标题/签名时底部留给文字带；无画框时照片铺满整屏
     function getFrameMargin() {
       const style = document.getElementById('frame-style').value;
       if (style === 'card') {
@@ -1012,9 +1043,20 @@
       }
       return { l: 0, t: 0, r: 0, b: 0 };
     }
-    function getPhotoRect() {
+    // 卡片空间的照片区域
+    function getPhotoRectCard() {
       const m = getFrameMargin();
-      return { x: m.l, y: m.t, w: IMG_W - m.l - m.r, h: IMG_H - m.t - m.b };
+      const cs = cardSize();
+      return { x: m.l, y: m.t, w: cs.w - m.l - m.r, h: cs.h - m.t - m.b };
+    }
+    // 画布空间的照片区域（按画框旋转换算，旋转 90° 后仍是轴对齐矩形）
+    function getPhotoRect() {
+      const r = getPhotoRectCard();
+      const rot = frameRotation();
+      if (rot === 90)  return { x: IMG_W - r.y - r.h, y: r.x, w: r.h, h: r.w };
+      if (rot === 180) return { x: IMG_W - r.x - r.w, y: IMG_H - r.y - r.h, w: r.w, h: r.h };
+      if (rot === 270) return { x: r.y, y: IMG_H - r.x - r.w, w: r.h, h: r.w };
+      return r;
     }
 
     function drawFrame() {
@@ -1022,8 +1064,12 @@
       if (style === 'none') return;
       let t = parseInt(document.getElementById('frame-width').value, 10) || 1;
       t = Math.max(1, Math.min(3, t));
-      const pr = getPhotoRect();
+      const cs = cardSize();
+      const pr = getPhotoRectCard();   // 卡片空间坐标
       const cap = getCardCaption();
+
+      epdCtx.save();
+      applyFrameTransform();           // 之后都用卡片空间坐标画，随画框旋转
 
       // 1) 卡片外框：圆角矩形描边
       epdCtx.strokeStyle = '#000000';
@@ -1031,12 +1077,12 @@
       const inset = t / 2, r = 10;
       epdCtx.beginPath();
       epdCtx.moveTo(inset + r, inset);
-      epdCtx.lineTo(IMG_W - inset - r, inset);
-      epdCtx.arcTo(IMG_W - inset, inset, IMG_W - inset, inset + r, r);
-      epdCtx.lineTo(IMG_W - inset, IMG_H - inset - r);
-      epdCtx.arcTo(IMG_W - inset, IMG_H - inset, IMG_W - inset - r, IMG_H - inset, r);
-      epdCtx.lineTo(inset + r, IMG_H - inset);
-      epdCtx.arcTo(inset, IMG_H - inset, inset, IMG_H - inset - r, r);
+      epdCtx.lineTo(cs.w - inset - r, inset);
+      epdCtx.arcTo(cs.w - inset, inset, cs.w - inset, inset + r, r);
+      epdCtx.lineTo(cs.w - inset, cs.h - inset - r);
+      epdCtx.arcTo(cs.w - inset, cs.h - inset, cs.w - inset - r, cs.h - inset, r);
+      epdCtx.lineTo(inset + r, cs.h - inset);
+      epdCtx.arcTo(inset, cs.h - inset, inset, cs.h - inset - r, r);
       epdCtx.lineTo(inset, inset + r);
       epdCtx.arcTo(inset, inset, inset + r, inset, r);
       epdCtx.closePath();
@@ -1093,9 +1139,10 @@
         epdCtx.textBaseline = 'alphabetic';
         epdCtx.textAlign = 'right';
         epdCtx.font = "italic 20px 'Segoe Script','Ink Free','KaiTi','Microsoft YaHei',cursive";
-        epdCtx.fillText(cap.sign, IMG_W - 7, IMG_H - 4);
+        epdCtx.fillText(cap.sign, cs.w - 7, cs.h - 4);
       }
 
+      epdCtx.restore();
       // 6) 二值化：圆角/文字边缘在预览里也是纯黑纯白
       binarizeCanvas();
     }
@@ -1115,6 +1162,74 @@
       return { x: (iw - w) / 2, y: (ih - h) / 2, w, h };
     }
 
+    // 恢复 1 倍适应窗口
+    function resetCropView() {
+      cropZoom = 1;
+      cropPan = { x: 0, y: 0 };
+    }
+
+    // 平移限制：放大后的图片不能拖出画布外
+    function clampCropPan() {
+      if (!sourceImage) return;
+      const cw = cropCanvas.width, ch = cropCanvas.height;
+      const s = cropFitS * cropZoom;
+      const sw = sourceImage.width * s, sh = sourceImage.height * s;
+      const cx0 = (cw - sw) / 2, cy0 = (ch - sh) / 2;
+      if (sw <= cw) cropPan.x = 0;
+      else cropPan.x = Math.min(-cx0, Math.max(cw - sw - cx0, cropPan.x));
+      if (sh <= ch) cropPan.y = 0;
+      else cropPan.y = Math.min(-cy0, Math.max(ch - sh - cy0, cropPan.y));
+    }
+
+    // 由裁剪框（屏幕坐标）和当前视图反算原图裁剪区域 crop
+    function syncCropFromBox() {
+      if (!sourceImage || !cropBox) return;
+      const { s, ox, oy } = cropView;
+      const iw = sourceImage.width, ih = sourceImage.height;
+      const clampX = (v) => Math.max(0, Math.min(iw, v));
+      const clampY = (v) => Math.max(0, Math.min(ih, v));
+      const x1 = clampX((cropBox.x - ox) / s), x2 = clampX((cropBox.x + cropBox.w - ox) / s);
+      const y1 = clampY((cropBox.y - oy) / s), y2 = clampY((cropBox.y + cropBox.h - oy) / s);
+      if (x2 - x1 < 1 || y2 - y1 < 1) return;   // 框完全移出图片范围时保留上一次的区域
+      crop = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+    }
+
+    // 裁剪框回到默认：居中、比例匹配照片区域；同时视图回 1 倍适应窗口
+    function cropBoxFromDefault() {
+      if (!sourceImage) { cropBox = null; return; }
+      resetCropView();
+      const cw = cropCanvas.width, ch = cropCanvas.height;
+      const iw = sourceImage.width, ih = sourceImage.height;
+      cropFitS = Math.min(cw / iw, ch / ih);
+      const s = cropFitS, ox = (cw - iw * s) / 2, oy = (ch - ih * s) / 2;
+      const c = defaultCrop();
+      cropView = { s, ox, oy };
+      crop = c;
+      cropBox = { x: ox + c.x * s, y: oy + c.y * s, w: c.w * s, h: c.h * s };
+    }
+
+    // 视图（缩放/平移）变化后：重画预览 → 反算裁剪区域 → 画布当前是图片时同步重画
+    function onCropViewChanged() {
+      drawCropPreview();
+      syncCropFromBox();
+      if (canvasKind === 'image') processImage(true);
+    }
+
+    // 以画布坐标 (cx, cy) 为锚点缩放 factor 倍；factor=1 时等价于跟手平移（双指一起移动）
+    function zoomCropViewAt(factor, cx, cy) {
+      if (!sourceImage) return;
+      const cw = cropCanvas.width, ch = cropCanvas.height;
+      const iw = sourceImage.width, ih = sourceImage.height;
+      const s0 = cropFitS * cropZoom;
+      const ox0 = (cw - iw * s0) / 2 + cropPan.x, oy0 = (ch - ih * s0) / 2 + cropPan.y;
+      const ix = (cx - ox0) / s0, iy = (cy - oy0) / s0;        // 锚点处的图像坐标
+      cropZoom = Math.max(1, Math.min(8, cropZoom * factor));
+      const s1 = cropFitS * cropZoom;
+      cropPan.x = cx - ix * s1 - (cw - iw * s1) / 2;
+      cropPan.y = cy - iy * s1 - (ch - ih * s1) / 2;
+      onCropViewChanged();
+    }
+
     function drawCropPreview() {
       const cw = cropCanvas.width, ch = cropCanvas.height;
       cropCtx.fillStyle = '#f9fafb';
@@ -1128,12 +1243,16 @@
         return;
       }
       const iw = sourceImage.width, ih = sourceImage.height;
-      const s = Math.min(cw / iw, ch / ih);
-      cropView = { s, ox: (cw - iw * s) / 2, oy: (ch - ih * s) / 2 };
+      cropFitS = Math.min(cw / iw, ch / ih);
+      const s = cropFitS * cropZoom;
+      clampCropPan();
+      cropView = { s, ox: (cw - iw * s) / 2 + cropPan.x, oy: (ch - ih * s) / 2 + cropPan.y };
+      cropCtx.imageSmoothingEnabled = cropZoom < 2.5;
       cropCtx.drawImage(sourceImage, cropView.ox, cropView.oy, iw * s, ih * s);
-      if (!crop) return;
-      const rx = cropView.ox + crop.x * s, ry = cropView.oy + crop.y * s;
-      const rw = crop.w * s, rh = crop.h * s;
+      cropCtx.imageSmoothingEnabled = true;
+      if (!cropBox) return;
+      // 裁剪框固定在屏幕上（不随图片缩放），只圈住框下的图片
+      const rx = cropBox.x, ry = cropBox.y, rw = cropBox.w, rh = cropBox.h;
       // 框外压暗
       cropCtx.fillStyle = 'rgba(0,0,0,0.45)';
       cropCtx.fillRect(0, 0, cw, ry);
@@ -1159,9 +1278,8 @@
     }
 
     function cropHit(px, py) {
-      if (!sourceImage || !crop) return null;
-      const { s, ox, oy } = cropView;
-      const rx = ox + crop.x * s, ry = oy + crop.y * s, rw = crop.w * s, rh = crop.h * s;
+      if (!sourceImage || !cropBox) return null;
+      const rx = cropBox.x, ry = cropBox.y, rw = cropBox.w, rh = cropBox.h;
       const near = (ax, ay) => Math.abs(px - ax) <= 12 && Math.abs(py - ay) <= 12;
       if (near(rx, ry)) return 'nw';
       if (near(rx + rw, ry)) return 'ne';
@@ -1172,44 +1290,92 @@
     }
 
     cropCanvas.addEventListener('pointerdown', (ev) => {
-      if (!sourceImage || !crop) return;
-      const p = cropPos(ev);
-      const hit = cropHit(p.x, p.y);
-      if (!hit) return;
+      if (!sourceImage || !cropBox) return;
       ev.preventDefault();
-      cropDrag = { mode: hit, startX: p.x, startY: p.y, crop0: { ...crop } };
-      cropCanvas.setPointerCapture(ev.pointerId);
-    });
-    cropCanvas.addEventListener('pointermove', (ev) => {
-      if (!sourceImage || !crop) return;
       const p = cropPos(ev);
-      if (!cropDrag) {
-        const hit = cropHit(p.x, p.y);
-        cropCanvas.style.cursor = hit === 'move' ? 'move'
-          : (hit === 'nw' || hit === 'se') ? 'nwse-resize'
-          : hit ? 'nesw-resize' : 'crosshair';
+      cropPointers.set(ev.pointerId, p);
+      try { cropCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+      if (cropPointers.size === 2) {
+        // 第二根手指按下：进入双指捏合（取消单指拖动）
+        cropDrag = null;
+        cropPanDrag = null;
+        const pts = [...cropPointers.values()];
+        pinchLastDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
         return;
       }
-      const { s } = cropView;
-      const dx = (p.x - cropDrag.startX) / s, dy = (p.y - cropDrag.startY) / s;
-      const iw = sourceImage.width, ih = sourceImage.height;
-      const c0 = cropDrag.crop0, minW = 24, minH = 12;
+      if (cropPointers.size > 2) return;
+      const hit = cropHit(p.x, p.y);
+      if (hit) {
+        cropDrag = { mode: hit, startX: p.x, startY: p.y, box0: { ...cropBox } };
+      } else if (cropZoom > 1) {
+        // 放大后：选框外拖动 = 平移框下的图片
+        cropPanDrag = { startX: p.x, startY: p.y, pan0: { ...cropPan } };
+      }
+    });
+    cropCanvas.addEventListener('pointermove', (ev) => {
+      if (!sourceImage || !cropBox) return;
+      const p = cropPos(ev);
+      if (!cropPointers.has(ev.pointerId)) {
+        // 没有按下：只更新鼠标指针样式
+        if (cropPointers.size === 0) {
+          const hit = cropHit(p.x, p.y);
+          cropCanvas.style.cursor = hit === 'move' ? 'move'
+            : (hit === 'nw' || hit === 'se') ? 'nwse-resize'
+            : hit ? 'nesw-resize' : (cropZoom > 1 ? 'grab' : 'crosshair');
+        }
+        return;
+      }
+      cropPointers.set(ev.pointerId, p);
+      if (cropPointers.size >= 2) {
+        // 双指捏合：按两指距离变化缩放，以两指中点为锚（两指同移即平移）
+        const pts = [...cropPointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        const factor = dist / (pinchLastDist || dist);
+        pinchLastDist = dist;
+        zoomCropViewAt(factor, mid.x, mid.y);
+        return;
+      }
+      if (cropPanDrag) {
+        cropPan.x = cropPanDrag.pan0.x + (p.x - cropPanDrag.startX);
+        cropPan.y = cropPanDrag.pan0.y + (p.y - cropPanDrag.startY);
+        onCropViewChanged();
+        return;
+      }
+      if (!cropDrag) return;
+      // 拖框/拖角：直接改屏幕坐标的裁剪框（框固定不动，改的是它圈住的范围）
+      const cw = cropCanvas.width, ch = cropCanvas.height;
+      const dx = p.x - cropDrag.startX, dy = p.y - cropDrag.startY;
+      const c0 = cropDrag.box0, minW = 24, minH = 12;
       if (cropDrag.mode === 'move') {
-        crop = { x: Math.min(Math.max(0, c0.x + dx), iw - c0.w), y: Math.min(Math.max(0, c0.y + dy), ih - c0.h), w: c0.w, h: c0.h };
+        cropBox = { x: Math.min(Math.max(0, c0.x + dx), cw - c0.w), y: Math.min(Math.max(0, c0.y + dy), ch - c0.h), w: c0.w, h: c0.h };
       } else {
         let x1 = c0.x, y1 = c0.y, x2 = c0.x + c0.w, y2 = c0.y + c0.h;
         if (cropDrag.mode === 'nw' || cropDrag.mode === 'sw') x1 = Math.min(Math.max(0, c0.x + dx), x2 - minW);
-        else x2 = Math.max(Math.min(iw, c0.x + c0.w + dx), x1 + minW);
+        else x2 = Math.max(Math.min(cw, c0.x + c0.w + dx), x1 + minW);
         if (cropDrag.mode === 'nw' || cropDrag.mode === 'ne') y1 = Math.min(Math.max(0, c0.y + dy), y2 - minH);
-        else y2 = Math.max(Math.min(ih, c0.y + c0.h + dy), y1 + minH);
-        crop = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+        else y2 = Math.max(Math.min(ch, c0.y + c0.h + dy), y1 + minH);
+        cropBox = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
       }
       drawCropPreview();
+      syncCropFromBox();
       processImage(true);
     });
-    const endCropDrag = () => { cropDrag = null; };
-    cropCanvas.addEventListener('pointerup', endCropDrag);
-    cropCanvas.addEventListener('pointercancel', endCropDrag);
+    const endCropPointer = (ev) => {
+      if (ev && ev.pointerId !== undefined) cropPointers.delete(ev.pointerId);
+      cropDrag = null;
+      cropPanDrag = null;
+      pinchLastDist = 0;
+    };
+    cropCanvas.addEventListener('pointerup', endCropPointer);
+    cropCanvas.addEventListener('pointercancel', endCropPointer);
+    // 鼠标滚轮：以指针位置为锚点缩放
+    cropCanvas.addEventListener('wheel', (ev) => {
+      if (!sourceImage) return;
+      ev.preventDefault();
+      const p = cropPos(ev);
+      zoomCropViewAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, p.x, p.y);
+    }, { passive: false });
 
     document.getElementById('rotate-button').addEventListener('click', () => {
       if (!sourceImage) { console.log('请先选择图片'); return; }
@@ -1223,24 +1389,36 @@
       r.rotate(Math.PI / 2);                      // 顺时针 90°
       r.drawImage(sourceImage, -iw / 2, -ih / 2);
       sourceImage = rc;
-      crop = defaultCrop();
+      cropBoxFromDefault();
       drawCropPreview();
       processImage(true);
       console.log(`已顺时针旋转 90°，原图 ${rc.width}×${rc.height}`);
     });
     document.getElementById('reset-crop-button').addEventListener('click', () => {
       if (!sourceImage) return;
-      crop = defaultCrop();
+      cropBoxFromDefault();
       drawCropPreview();
       processImage(true);
       console.log('已重置显示区域');
+    });
+    document.getElementById('zoom-in-button').addEventListener('click', () => {
+      if (!sourceImage) return;
+      zoomCropViewAt(1.25, cropCanvas.width / 2, cropCanvas.height / 2);
+    });
+    document.getElementById('zoom-out-button').addEventListener('click', () => {
+      if (!sourceImage) return;
+      zoomCropViewAt(1 / 1.25, cropCanvas.width / 2, cropCanvas.height / 2);
+    });
+    document.getElementById('zoom-fit-button').addEventListener('click', () => {
+      resetCropView();
+      onCropViewChanged();
     });
     document.getElementById('apply-frame-button').addEventListener('click', () => {
       const style = document.getElementById('frame-style').value;
       if (style === 'none') { console.log('画框样式为“无”，先选一种样式'); return; }
       if (style === 'card' && sourceImage) {
         // 卡片框需要在白边内重新排版，直接按当前裁剪重新处理
-        crop = defaultCrop();
+        cropBoxFromDefault();
         drawCropPreview();
         processImage();
       } else {
@@ -1248,10 +1426,19 @@
         console.log('已加画框: ' + style);
       }
     });
-    // 切换画框样式：卡片框会改变照片区域比例，自动重算裁剪；画布当前是图片时实时重画
+    // 切换画框样式：卡片框会改变照片区域比例，自动重算裁剪框；画布当前是图片时实时重画
     document.getElementById('frame-style').addEventListener('change', () => {
       if (!sourceImage) return;
-      crop = defaultCrop();
+      cropBoxFromDefault();
+      drawCropPreview();
+      if (canvasKind === 'image') processImage(true);
+    });
+    // 画框旋转 90°：0 → 90 → 180 → 270 循环（仅卡片框生效；圆点、照片区域、文字、签名整体跟着转）
+    document.getElementById('frame-rotate-button').addEventListener('click', () => {
+      frameRot = (frameRot + 90) % 360;
+      console.log(`画框旋转: 当前 ${frameRot}°（${frameRot % 180 === 0 ? '横版卡片' : '竖版卡片'}）`);
+      if (!sourceImage) return;
+      cropBoxFromDefault();
       drawCropPreview();
       if (canvasKind === 'image') processImage(true);
     });
@@ -1260,7 +1447,7 @@
       document.getElementById(id).addEventListener('input', () => {
         if (document.getElementById('frame-style').value !== 'card') return;
         if (!sourceImage) return;
-        crop = defaultCrop();
+        cropBoxFromDefault();
         drawCropPreview();
         if (canvasKind === 'image') processImage(true);
       });
@@ -1345,9 +1532,10 @@
     }
 
     // 把一段文字自动换行、自动缩字号，居中画到照片区域（卡片框的白边内）；sizes 可指定候选字号（从大到小）
+    // 文字在"卡片空间"排版，随画框旋转一起转
     function renderTextToCanvas(text, sizes) {
       const font = "'Microsoft YaHei','PingFang SC',sans-serif";
-      const pr = getPhotoRect();
+      const pr = getPhotoRectCard();
       const maxW = pr.w - 12;
       const cand = sizes || [15, 14, 13, 12, 11, 10, 9];
       epdCtx.textBaseline = 'top';
@@ -1385,8 +1573,12 @@
         chosen = { size, lineH, lines };
       }
       clearCanvas();
+      epdCtx.save();
+      applyFrameTransform();           // 文字在卡片空间排版，随画框一起旋转
       epdCtx.fillStyle = '#000000';
       epdCtx.font = `${chosen.size}px ${font}`;
+      epdCtx.textBaseline = 'top';
+      epdCtx.textAlign = 'left';
       const totalH = chosen.lines.length * chosen.lineH;
       let y = Math.round(pr.y + (pr.h - totalH) / 2) + 1;
       for (const ln of chosen.lines) {
@@ -1394,6 +1586,7 @@
         epdCtx.fillText(ln, Math.round(pr.x + (pr.w - w) / 2), y);
         y += chosen.lineH;
       }
+      epdCtx.restore();
       binarizeCanvas();
       drawFrame();
       canvasKind = 'text';
@@ -1533,6 +1726,38 @@
       if (!text) return;
       const c = renderTextToCanvas(text);
       console.log(`已写到画布: ${text}（${c.size}px，${c.lines.length} 行）`);
+    });
+
+    // 主功能标签页：图像处理 / 裁剪旋转 / 绘图工具 / 文字卡片 / 图片管理
+    const MAIN_TABS = ['image', 'crop', 'draw', 'text', 'manage'];
+    MAIN_TABS.forEach((t) => {
+      document.getElementById('mtab-' + t).addEventListener('click', () => {
+        MAIN_TABS.forEach((o) => {
+          const on = o === t;
+          document.getElementById('mpanel-' + o).classList.toggle('hidden', !on);
+          const tb = document.getElementById('mtab-' + o);
+          tb.classList.toggle('bg-primary', on);
+          tb.classList.toggle('text-white', on);
+          tb.classList.toggle('bg-gray-100', !on);
+          tb.classList.toggle('text-gray-600', !on);
+        });
+      });
+    });
+
+    // 文字卡片：冷笑话 / 答案之书 / 名人名言 三个标签页切换
+    const TEXT_TABS = ['joke', 'answer', 'quote'];
+    TEXT_TABS.forEach((t) => {
+      document.getElementById('tab-' + t).addEventListener('click', () => {
+        TEXT_TABS.forEach((o) => {
+          const on = o === t;
+          document.getElementById('panel-' + o).classList.toggle('hidden', !on);
+          const tb = document.getElementById('tab-' + o);
+          tb.classList.toggle('bg-primary', on);
+          tb.classList.toggle('text-white', on);
+          tb.classList.toggle('bg-gray-100', !on);
+          tb.classList.toggle('text-gray-600', !on);
+        });
+      });
     });
 
     setJokeList(FALLBACK_JOKES.slice());
@@ -1701,6 +1926,18 @@
       }
     }
 
+    // 系统复位（0x95）：设备重启，BLE 会断开
+    async function onResetDevice() {
+      if (!connected) return;
+      if (!confirm('确定要重启设备吗？')) return;
+      try {
+        await longValue.writeValue(new Uint8Array([0x95]));
+        console.log('已发送复位命令，设备重启中…');
+      } catch (err) {
+        console.log('设备已复位（连接断开）');
+      }
+    }
+
     // 选图 → 自动按当前算法/阈值处理到画布
     document.getElementById('pick-image-button').addEventListener('click', () => {
       document.getElementById('image-file').value = '';
@@ -1725,7 +1962,16 @@
     document.getElementById('upload-image-button').addEventListener('click', onUploadImage);
     document.getElementById('save-image-button').addEventListener('click', onSaveImage);
 
-    // ---------- 随机图片 ----------
+    // ---------- 随机图片：Lucide 开源线条画（ISC 许可，白底黑线，适合墨水屏） ----------
+    const LINE_ART_ICONS = [
+      'cat', 'dog', 'bird', 'fish', 'rabbit', 'squirrel', 'turtle', 'bug',
+      'flower', 'flower-2', 'tree-pine', 'sun', 'moon', 'star', 'cloud', 'cloud-rain', 'snowflake', 'umbrella',
+      'coffee', 'pizza', 'cake', 'ice-cream-cone', 'apple', 'cherry', 'cookie', 'cup-soda', 'banana', 'grape', 'carrot', 'candy',
+      'house', 'tent', 'mountain', 'car', 'bike', 'bus', 'plane', 'rocket', 'ship', 'sailboat',
+      'camera', 'music', 'headphones', 'guitar', 'book-open', 'palette', 'clock', 'lamp',
+      'heart', 'gift', 'crown', 'trophy', 'key', 'compass', 'anchor', 'feather', 'balloon', 'party-popper',
+      'smile', 'glasses', 'shirt', 'footprints', 'ghost', 'rose', 'sprout', 'waves', 'flame', 'dice-5', 'gamepad-2', 'fish-symbol',
+    ];
     // 带 CORS 加载图片（picsum / alcy 均返回 Access-Control-Allow-Origin: *），加载后可安全读像素
     function loadImageUrl(url) {
       const img = new Image();
@@ -1740,26 +1986,64 @@
     // 把加载好的图设为源图：重算裁剪框 → 画缩略图 → 处理到画布
     function setSourceImage(imgEl) {
       sourceImage = imgEl;
-      crop = defaultCrop();
+      cropBoxFromDefault();
       drawCropPreview();
       processImage();
+    }
+    // 从 jsDelivr 拉一个 Lucide 线条图标 SVG（24 视窗，描边 currentColor=黑）
+    function loadSvgIcon(name) {
+      return fetch(`https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/${name}.svg`, { cache: 'force-cache' })
+        .then((r) => (r.ok ? r.text() : Promise.reject(new Error('icon not found: ' + name))))
+        .then((svg) => new Promise((resolve, reject) => {
+          const s = svg.replace(/stroke-width="2"/g, 'stroke-width="1.5"');   // 线条调细一点，小屏更精致
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('svg render fail'));
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+        }));
+    }
+    // 把线条图标画成 212×104 白底黑线图并二值化（纯黑白，后续抖动不会产生噪点）
+    function renderLineArt(img) {
+      const c = document.createElement('canvas');
+      c.width = IMG_W; c.height = IMG_H;
+      const x = c.getContext('2d');
+      x.fillStyle = '#ffffff';
+      x.fillRect(0, 0, IMG_W, IMG_H);
+      const size = IMG_H - 8;               // 96px，居中
+      x.drawImage(img, Math.round((IMG_W - size) / 2), 4, size, size);
+      const d = x.getImageData(0, 0, IMG_W, IMG_H);
+      for (let i = 0; i < d.data.length; i += 4) {
+        const g = 0.299 * d.data[i] + 0.587 * d.data[i + 1] + 0.114 * d.data[i + 2];
+        const v = g < 128 ? 0 : 255;
+        d.data[i] = v; d.data[i + 1] = v; d.data[i + 2] = v; d.data[i + 3] = 255;
+      }
+      x.putImageData(d, 0, 0);
+      return c;
     }
     async function onRandomImage() {
       const btn = document.getElementById('random-image-button');
       const old = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 加载中...';
-      const ts = Date.now();
-      let img = null;
-      try { img = await loadImageUrl(`https://picsum.photos/640/320?r=${ts}`); } catch (e) { img = null; }
-      if (!img) {
-        try { img = await loadImageUrl(`https://t.alcy.cc/pc?r=${ts}`); } catch (e) { img = null; }
-      }
-      if (img) {
-        setSourceImage(img);
-        console.log(`已载入随机图片 ${img.width}×${img.height}（${img.src.includes('alcy') ? 'alcy 壁纸' : 'picsum'}）`);
-      } else {
-        console.log('随机图片获取失败，请检查网络后重试');
+      const name = LINE_ART_ICONS[Math.floor(Math.random() * LINE_ART_ICONS.length)];
+      let done = false;
+      try {
+        const icon = await loadSvgIcon(name);
+        setSourceImage(renderLineArt(icon));
+        console.log(`已载入随机线条画: ${name}（Lucide 线稿）`);
+        done = true;
+      } catch (e) { done = false; }
+      if (!done) {
+        // 线条画拉不到 → 退回随机照片
+        const ts = Date.now();
+        let img = null;
+        try { img = await loadImageUrl(`https://picsum.photos/640/320?r=${ts}`); } catch (e) { img = null; }
+        if (img) {
+          setSourceImage(img);
+          console.log(`线条画获取失败，已载入随机照片 ${img.width}×${img.height}（picsum）`);
+        } else {
+          console.log('随机图片获取失败，请检查网络后重试');
+        }
       }
       btn.innerHTML = old;
       btn.disabled = false;
@@ -1826,6 +2110,7 @@
     document.getElementById('send90-button').addEventListener('click', onSend90);
     document.getElementById('calibration-button').addEventListener('click', onCalibration);
     document.getElementById('clock-button').addEventListener('click', onShowClock);
+    document.getElementById('reset-button').addEventListener('click', onResetDevice);
   </script>
 </body>
 </html>
