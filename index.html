@@ -75,6 +75,12 @@
       50% { transform: scale(1.05); }
       100% { transform: scale(1); }
     }
+
+    /* 内嵌书法字体：字体文件放站点 fonts/ 目录，选到对应字体时才下载（@font-face 惰性加载） */
+    @font-face { font-family: 'WQYongLe';   src: url('fonts/yongle.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'GuMing';     src: url('fonts/guming.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'YNSXingShu'; src: url('fonts/yangningshi.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'YunQue';     src: url('fonts/yunque.woff2') format('woff2'); font-display: swap; }
   </style>
 </head>
 
@@ -289,6 +295,10 @@
                   <option value="SimSun,'Songti SC',serif">宋体</option>
                   <option value="KaiTi,'Kaiti SC',cursive">楷体</option>
                   <option value="Consolas,'Courier New',monospace">等宽</option>
+                  <option value="'WQYongLe','方正文沁永乐大典体','方正文沁永樂大典體R BIG5',serif">方正文沁永乐大典体</option>
+                  <option value="'GuMing','古茗体','guming',cursive">古茗体</option>
+                  <option value="'YNSXingShu','方正杨凝式行书','方正杨凝式行书 简',cursive">方正杨凝式行书</option>
+                  <option value="'YunQue','方正云雀体 简','方正云雀体','FZYUNQUETS',cursive">方正云雀体</option>
                 </select>
               </div>
               <div>
@@ -1520,12 +1530,14 @@
     }
 
     // 画布二值化（把抗锯齿灰边压成纯黑/白）
-    function binarizeCanvas() {
+    // 二值化整张画布；thr 为灰度阈值（默认 128；文字用更高阈值 170 以保留细笔画）
+    function binarizeCanvas(thr) {
+      const limit = thr || 128;
       const imgData = epdCtx.getImageData(0, 0, IMG_W, IMG_H);
       const d = imgData.data;
       for (let i = 0; i < d.length; i += 4) {
         const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        const v = g < 128 ? 0 : 255;
+        const v = g < limit ? 0 : 255;
         d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
       }
       epdCtx.putImageData(imgData, 0, 0);
@@ -1534,7 +1546,8 @@
     // 把一段文字自动换行、自动缩字号，居中画到照片区域（卡片框的白边内）；sizes 可指定候选字号（从大到小）
     // 文字在"卡片空间"排版，随画框旋转一起转
     function renderTextToCanvas(text, sizes) {
-      const font = "'Microsoft YaHei','PingFang SC',sans-serif";
+      // SimHei（中易黑体）笔画更粗、更均匀，1bpp 下比雅黑完整；手机没有 SimHei 时回退雅黑/苹方
+      const font = "SimHei,'Microsoft YaHei','PingFang SC',sans-serif";
       const pr = getPhotoRectCard();
       const maxW = pr.w - 12;
       const cand = sizes || [15, 14, 13, 12, 11, 10, 9];
@@ -1576,18 +1589,26 @@
       epdCtx.save();
       applyFrameTransform();           // 文字在卡片空间排版，随画框一起旋转
       epdCtx.fillStyle = '#000000';
+      epdCtx.strokeStyle = '#000000';
+      epdCtx.lineJoin = 'round';
       epdCtx.font = `${chosen.size}px ${font}`;
       epdCtx.textBaseline = 'top';
       epdCtx.textAlign = 'left';
       const totalH = chosen.lines.length * chosen.lineH;
       let y = Math.round(pr.y + (pr.h - totalH) / 2) + 1;
+      const thicken = chosen.size <= 12 ? 0.5 : 0;   // 小字号补 0.5px 描边，防止细笔画二值化时断掉
       for (const ln of chosen.lines) {
         const w = epdCtx.measureText(ln).width;
-        epdCtx.fillText(ln, Math.round(pr.x + (pr.w - w) / 2), y);
+        const px = Math.round(pr.x + (pr.w - w) / 2);
+        epdCtx.fillText(ln, px, y);
+        if (thicken > 0) {
+          epdCtx.lineWidth = thicken;
+          epdCtx.strokeText(ln, px, y);
+        }
         y += chosen.lineH;
       }
       epdCtx.restore();
-      binarizeCanvas();
+      binarizeCanvas(170);   // 阈值 170（原 128 会把 15px 以下的细横/点当白丢掉，笔画就断了）
       drawFrame();
       canvasKind = 'text';
       return chosen;
@@ -1812,7 +1833,13 @@
       }
     });
 
-    epdCanvas.addEventListener('pointerdown', (ev) => {
+    // 画布绘制前确保字体已加载完（内嵌 @font-face 字体是异步下载的，没加载完 fillText 会用回退字体）
+    async function ensureFontLoaded(size, fontStack) {
+      if (!document.fonts || !document.fonts.load) return;
+      try { await document.fonts.load(`${size}px ${fontStack}`, '永和测试'); } catch (e) {}
+    }
+
+    epdCanvas.addEventListener('pointerdown', async (ev) => {
       ev.preventDefault();
       canvasKind = 'manual';
       const mode = document.getElementById('draw-mode').value;
@@ -1824,7 +1851,9 @@
         // 点击位置作为文字左上角，夹在画布内，避免点到下边缘时文字画到画布外看不见
         const tx = Math.max(0, Math.min(pos.x, IMG_W - 8));
         const ty = Math.max(0, Math.min(pos.y, IMG_H - size));
-        epdCtx.font = `${size}px ${document.getElementById('draw-font').value}`;
+        const fontVal = document.getElementById('draw-font').value;
+        await ensureFontLoaded(size, fontVal);   // 内嵌字体可能还在下载，等加载完再画
+        epdCtx.font = `${size}px ${fontVal}`;
         epdCtx.textBaseline = 'top';
         epdCtx.fillStyle = document.getElementById('draw-color').value;
         epdCtx.fillText(text, tx, ty);
@@ -1835,6 +1864,15 @@
       drawLast = pos;
       epdCanvas.setPointerCapture(ev.pointerId);
       drawStroke(pos, pos);
+    });
+    // 选字体时预加载（内嵌字体用到才下载，这里提前拉，避免点画布时还没加载完）
+    document.getElementById('draw-font').addEventListener('change', async () => {
+      const sel = document.getElementById('draw-font');
+      const name = sel.options[sel.selectedIndex].textContent;
+      await ensureFontLoaded(24, sel.value);
+      const fam = (sel.value.match(/^'([^']+)'/) || [])[1];
+      const ok = fam && document.fonts ? document.fonts.check(`24px "${fam}"`, '永和') : true;
+      console.log(ok ? `字体已就绪: ${name}` : `字体加载失败，将用系统回退字体: ${name}`);
     });
     epdCanvas.addEventListener('pointermove', (ev) => {
       if (!drawing) return;
